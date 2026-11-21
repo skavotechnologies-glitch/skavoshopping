@@ -1,0 +1,268 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { orderApi } from '../../services/api';
+import { formatCurrency, formatDate } from '../../utils/formatters';
+import {
+  ArrowLeft,
+  Truck,
+  Package,
+  CheckCircle2,
+  Clock,
+  Printer,
+  ShieldCheck,
+  CreditCard,
+  QrCode,
+  Banknote,
+  MapPin,
+  ExternalLink,
+} from 'lucide-react';
+
+export default function OrderDetailsPage() {
+  const { orderId } = useParams();
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    orderApi
+      .getOrderById(orderId)
+      .then((data) => {
+        setOrder(data);
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error(e);
+        setLoading(false);
+      });
+  }, [orderId]);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (loading) {
+    return <div className="max-w-4xl mx-auto px-4 py-20 text-center animate-pulse">Loading order details...</div>;
+  }
+
+  if (!order) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+        <h2 className="text-xl font-bold text-slate-900">Order Not Found</h2>
+        <Link to="/orders" className="btn-primary text-xs">Return to Orders</Link>
+      </div>
+    );
+  }
+
+  const isCod = order.paymentMethod === 'COD';
+  const isPaymentConfirmed = order.paymentStatus === 'CAPTURED' || order.orderStatus === 'CONFIRMED' || order.orderStatus === 'PROCESSING' || order.orderStatus === 'PACKED' || order.orderStatus === 'SHIPPED' || order.orderStatus === 'DELIVERED';
+  const isShipped = order.orderStatus === 'SHIPPED' || order.orderStatus === 'OUT_FOR_DELIVERY' || order.orderStatus === 'DELIVERED';
+  const isDelivered = order.orderStatus === 'DELIVERED';
+
+  const steps = isCod
+    ? [
+        {
+          title: 'Order Placed & Confirmed (Cash on Delivery)',
+          desc: `Cash on Delivery selected. Amount payable: ${formatCurrency(order.totalPayable || order.totalAmount)}`,
+          completed: true,
+          time: formatDate(order.createdAt, true),
+        },
+        {
+          title: 'Warehouse Preparation',
+          desc: 'Items packed and prepared for immediate carrier pickup',
+          completed: true,
+          time: 'Confirmed',
+        },
+        {
+          title: 'Dispatched & In Transit',
+          desc: isShipped ? `Carrier: ${order.carrier || 'TECHNOVA Express'} (AWB: ${order.trackingNumber || 'Assigned'})` : 'Awaiting carrier handover',
+          completed: isShipped,
+          time: isShipped ? 'In Transit' : 'Scheduled',
+        },
+        {
+          title: 'Delivered & Cash Collected',
+          desc: isDelivered ? 'Delivered successfully and cash collected by courier partner' : 'Courier executive will collect cash upon doorstep handover',
+          completed: isDelivered,
+          time: isDelivered ? 'Delivered' : 'Pending Delivery',
+        },
+      ]
+    : [
+        {
+          title: 'Order Placed & Payment Proof Submitted',
+          desc: order.transactionId ? `Submitted UTR: ${order.transactionId}` : 'Payment receipt shared with admin',
+          completed: true,
+          time: formatDate(order.createdAt, true),
+        },
+        {
+          title: 'Payment Verification by Admin',
+          desc: isPaymentConfirmed ? 'Payment verified and approved by admin' : 'Admin is reviewing your submitted UTR reference',
+          completed: isPaymentConfirmed,
+          time: isPaymentConfirmed ? 'Confirmed' : 'Pending Review',
+        },
+        {
+          title: 'Dispatched & In Transit',
+          desc: isShipped ? `Carrier: ${order.carrier || 'TECHNOVA Express'} (AWB: ${order.trackingNumber || 'Assigned'})` : 'Awaiting dispatch after payment confirmation',
+          completed: isShipped,
+          time: isShipped ? 'In Transit' : 'Scheduled',
+        },
+        {
+          title: 'Delivered',
+          desc: isDelivered ? 'Delivered successfully to destination' : 'Delivery expected upon arrival in your area',
+          completed: isDelivered,
+          time: isDelivered ? 'Delivered' : 'Upcoming',
+        },
+      ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/orders"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+                Order #{order.orderNumber || order.id}
+              </h1>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                isDelivered ? 'bg-emerald-100 text-emerald-800' : isShipped ? 'bg-cyan-100 text-cyan-800' : isPaymentConfirmed ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
+              }`}>
+                {order.orderStatus || 'PENDING'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">Placed on {formatDate(order.createdAt, true)}</p>
+          </div>
+        </div>
+
+        <button
+          onClick={handlePrint}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
+        >
+          <Printer className="w-4 h-4 text-slate-500" />
+          <span>Print Tax Invoice</span>
+        </button>
+      </div>
+
+      {/* Live Order Lifecycle & Delivery Timeline */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <Truck className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-bold text-slate-900 text-base">Order Fulfillment & Delivery Status</h2>
+              <p className="text-xs text-slate-400">
+                Carrier: {order.carrier || 'TECHNOVA Express'} • Tracking: <strong className="text-slate-700 font-mono">{order.trackingNumber || 'Pending dispatch'}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Timeline Steps */}
+        <div className="relative pl-6 sm:pl-8 space-y-6 before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+          {steps.map((step, idx) => (
+            <div key={idx} className="relative flex items-start gap-4">
+              <div
+                className={`absolute -left-6 sm:-left-8 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-white ${
+                  step.completed ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-300'
+                }`}
+              >
+                {step.completed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+              </div>
+
+              <div>
+                <p className={`text-xs font-bold ${step.completed ? 'text-slate-900' : 'text-slate-400'}`}>
+                  {step.title}
+                </p>
+                <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{step.desc}</p>
+                <span className="text-[10px] text-slate-400 font-mono mt-1 block">{step.time}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Items & Invoice Breakdown */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+        <h3 className="font-bold text-slate-900 text-base">Purchased Products</h3>
+
+        <div className="divide-y divide-slate-100">
+          {order.items?.map((it) => (
+            <div key={it.id} className="py-4 flex items-center justify-between text-xs gap-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src={it.product?.primaryImage || it.product?.thumbnail || (typeof it.product?.images?.[0] === 'string' ? it.product?.images[0] : it.product?.images?.[0]?.imageUrl)}
+                  alt=""
+                  className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1 border border-slate-100 shrink-0"
+                />
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{it.product?.name || it.product?.title || it.productName}</h4>
+                  <p className="text-slate-400">Unit Price: {formatCurrency(it.unitPrice)} • Qty: {it.quantity}</p>
+                </div>
+              </div>
+              <span className="font-bold text-slate-900 text-sm">{formatCurrency(it.totalPrice)}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Totals */}
+        <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
+          <div className="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span>{formatCurrency(order.subtotal || order.totalPayable)}</span>
+          </div>
+          <div className="flex justify-between text-slate-600">
+            <span>Express Shipping</span>
+            <span>{order.shippingFee === 0 || !order.shippingFee ? 'FREE' : formatCurrency(order.shippingFee)}</span>
+          </div>
+          <div className="pt-3 border-t border-slate-200 flex justify-between font-black text-slate-900 text-base">
+            <span>{isCod ? 'Cash Due upon Delivery' : 'Total Payable'}</span>
+            <span className="text-blue-600">{formatCurrency(order.totalPayable)}</span>
+          </div>
+        </div>
+
+        {/* Addresses & Payment Meta Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs">
+          <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
+            <span className="font-bold text-slate-900 uppercase tracking-wider block mb-1">
+              Delivery Destination
+            </span>
+            <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.shippingAddress?.fullName}</p>
+            <p className="text-slate-600">{order.shippingAddress?.street}</p>
+            <p className="text-slate-600">{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.postalCode}</p>
+            <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.shippingAddress?.phone}</p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
+            <span className="font-bold text-slate-900 uppercase tracking-wider block mb-1">
+              Payment Information
+            </span>
+            <div className="flex items-center gap-1.5 text-blue-700 font-bold">
+              {isCod ? <Banknote className="w-4 h-4 text-emerald-600" /> : <QrCode className="w-4 h-4" />}
+              <span>{isCod ? 'Cash on Delivery (Pay at Doorstep)' : 'Business UPI QR Payment'}</span>
+            </div>
+            {order.transactionId && !isCod && (
+              <p className="text-slate-700 font-mono text-[11px]">
+                Submitted UTR: <strong className="text-slate-900">{order.transactionId}</strong>
+              </p>
+            )}
+            <p className="text-slate-600">
+              Payment Status:{' '}
+              <strong className={order.paymentStatus === 'CAPTURED' ? 'text-emerald-600' : 'text-amber-600'}>
+                {order.paymentStatus === 'CAPTURED'
+                  ? 'Paid / Cash Collected'
+                  : isCod
+                  ? 'Cash to be collected upon delivery'
+                  : 'Awaiting Admin Verification'}
+              </strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

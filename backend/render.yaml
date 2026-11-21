@@ -1,0 +1,20 @@
+# ==============================================================
+# Render.com Infrastructure Blueprint for AURELIUS SARTORIAL
+# ==============================================================
+services:
+  # 1. Spring Boot Backend Web Service
+  - type: web
+    name: aurelius-sartorial-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: oregon
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: "http://localhost:3000,https://*.vercel.app"
