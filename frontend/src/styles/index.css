@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#FFFEF7] text-zinc-900 antialiased font-sans selection:bg-yellow-400 selection:text-black;
+    @apply bg-white text-zinc-900 antialiased font-sans selection:bg-yellow-400 selection:text-black;
     min-height: 100vh;
   }
 
@@ -70,7 +70,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #fefce8;
+  background: #ffffff;
 }
 ::-webkit-scrollbar-thumb {
   background: #fde047;

@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#FFFEF7',
+        background: '#FFFFFF',
         surface: '#FFFFFF',
         stone: {
-          50: '#FFFDF5',
+          50: '#FFFFFF',
           100: '#FEF9C3',
           200: '#E4E4E7',
           300: '#D4D4D8',

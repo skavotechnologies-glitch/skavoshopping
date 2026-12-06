@@ -65,10 +65,10 @@ export default function HeroSection() {
 
   return (
     <section className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6">
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-white via-yellow-50 to-yellow-200/75 text-zinc-950 shadow-2xl shadow-yellow-500/10 min-h-[500px] lg:min-h-[560px] flex items-center border-2 border-yellow-300">
-        {/* Bold Yellow & subtle Black ambient glow */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-yellow-300/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 w-80 h-80 bg-yellow-200/50 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-3xl overflow-hidden bg-white text-zinc-950 shadow-2xl shadow-yellow-500/10 min-h-[500px] lg:min-h-[560px] flex items-center border-2 border-yellow-300">
+        {/* Subtle Yellow ambient glow on pure White background */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-yellow-300/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-10 w-80 h-80 bg-yellow-200/25 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 w-full px-6 py-12 sm:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Text Content */}
