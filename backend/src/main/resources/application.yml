@@ -52,7 +52,7 @@ technova:
     expiration-ms: 86400000 # 24 Hours
     refresh-expiration-ms: 604800000 # 7 Days
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:5173,https://*.vercel.app}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:5173,https://skavoshopping-8thw.vercel.app,https://*.vercel.app}
   razorpay:
     key-id: ${RAZORPAY_KEY_ID:rzp_test_TfxHIvOznr6zIN}
     key-secret: ${RAZORPAY_KEY_SECRET:test_secret_technova_67890}

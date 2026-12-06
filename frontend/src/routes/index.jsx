@@ -25,6 +25,22 @@ import PrivacyPolicyPage from '../pages/Policies/PrivacyPolicy';
 import TermsPolicyPage from '../pages/Policies/TermsPolicy';
 import NotFoundPage from '../pages/NotFound';
 
+const ADMIN_CONSOLE_URL = import.meta.env.VITE_ADMIN_URL || 'https://skavoshopping-8thw.vercel.app';
+
+function AdminPortalRedirect() {
+  React.useEffect(() => {
+    window.location.replace(`${ADMIN_CONSOLE_URL}/admin/dashboard`);
+  }, []);
+  return (
+    <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
+      <p className="text-sm font-bold text-zinc-900">Redirecting to Admin Operations Console...</p>
+      <a href={`${ADMIN_CONSOLE_URL}/admin/dashboard`} className="btn-primary text-xs">
+        Open Admin Portal
+      </a>
+    </div>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -50,6 +66,8 @@ export const router = createBrowserRouter([
       { path: 'return-policy', element: <ReturnPolicyPage /> },
       { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
       { path: 'terms', element: <TermsPolicyPage /> },
+      { path: 'admin/*', element: <AdminPortalRedirect /> },
+      { path: 'admin', element: <AdminPortalRedirect /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
