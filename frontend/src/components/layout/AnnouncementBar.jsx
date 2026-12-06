@@ -43,9 +43,9 @@ export default function AnnouncementBar() {
   if (!isVisible || !announcement) return null;
 
   return (
-    <aside aria-label="Special announcements and offers" className="bg-yellow-400 text-black text-xs sm:text-sm py-2 px-4 transition-all relative border-b border-yellow-500 font-bold">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-        <div className="flex-1 flex items-center justify-center gap-2 text-center overflow-hidden">
+    <aside aria-label="Special announcements and offers" className="bg-yellow-400 text-black text-[11px] sm:text-sm py-2 px-3 sm:px-4 transition-all relative border-b border-yellow-500 font-bold">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 text-center overflow-hidden">
           <Sparkles className="w-4 h-4 text-black shrink-0 hidden sm:inline-block" />
           <span className="truncate tracking-wide">
             {announcement.text}
@@ -53,7 +53,7 @@ export default function AnnouncementBar() {
           {announcement.linkUrl && (
             <Link
               to={announcement.linkUrl}
-              className="inline-flex items-center gap-1 font-extrabold text-black bg-black/10 hover:bg-black hover:text-yellow-400 px-2.5 py-0.5 rounded-full shrink-0 transition-colors ml-1 text-xs"
+              className="inline-flex items-center gap-1 font-extrabold text-black bg-black/10 hover:bg-black hover:text-yellow-400 px-2 sm:px-2.5 py-0.5 rounded-full shrink-0 transition-colors ml-0.5 sm:ml-1 text-[11px] sm:text-xs"
             >
               <span>{announcement.linkText || 'Shop Now'}</span>
               <ArrowRight className="w-3.5 h-3.5" />

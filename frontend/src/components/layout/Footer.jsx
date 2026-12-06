@@ -46,7 +46,7 @@ export default function Footer() {
               <p className="text-xs font-bold text-yellow-800 uppercase tracking-wider mb-2">
                 Join the Atelier Private Client Circle
               </p>
-              <form onSubmit={handleSubscribe} className="flex gap-2 max-w-md">
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-md">
                 <div className="relative flex-1">
                   <input
                     type="email"
@@ -59,7 +59,7 @@ export default function Footer() {
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl font-bold text-sm text-black bg-yellow-400 hover:bg-yellow-300 transition-all flex items-center gap-1.5 shrink-0 shadow-sm"
+                  className="px-5 py-2.5 rounded-xl font-bold text-sm text-black bg-yellow-400 hover:bg-yellow-300 transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-sm"
                 >
                   <span>Subscribe</span>
                   <Send className="w-3.5 h-3.5" />
@@ -147,9 +147,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 text-center sm:text-left">
           <p>© {new Date().getFullYear()} AURELIUS SARTORIAL Inc. All rights reserved. Handcrafted menswear &amp; bespoke suiting.</p>
-          <div className="flex items-center gap-4 text-zinc-700 font-medium">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 text-zinc-700 font-medium">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-4 h-4 text-yellow-600" />
               <span>Razorpay Verified 256-Bit SSL</span>

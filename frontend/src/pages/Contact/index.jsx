@@ -179,7 +179,7 @@ export default function ContactPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-primary py-3 px-8 text-xs font-bold"
+              className="btn-primary w-full sm:w-auto py-3 px-8 text-xs font-bold"
             >
               <Send className="w-4 h-4" />
               <span>{submitting ? 'Transmitting...' : 'Submit Message'}</span>

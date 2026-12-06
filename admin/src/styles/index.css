@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    @apply overflow-x-hidden;
+  }
+
   body {
     @apply bg-[#F8FAFC] text-slate-800 antialiased font-sans selection:bg-blue-600 selection:text-white;
     min-height: 100vh;
@@ -42,7 +46,7 @@
 
   /* Admin Cards */
   .admin-card {
-    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card p-5 sm:p-6;
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card p-4 sm:p-6;
   }
 
   /* Badge Styles */

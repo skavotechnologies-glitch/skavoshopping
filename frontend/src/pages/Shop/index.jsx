@@ -344,14 +344,14 @@ export default function ShopPage() {
 
               {/* Pagination Controls */}
               {pageMeta.totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-yellow-200 pt-6">
-                  <div className="text-xs text-zinc-500 font-medium">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-yellow-200 pt-6">
+                  <div className="text-xs text-zinc-500 font-medium text-center sm:text-left">
                     Showing {pageMeta.number * pageMeta.size + 1} to{' '}
                     {Math.min((pageMeta.number + 1) * pageMeta.size, pageMeta.totalElements)} of{' '}
                     {pageMeta.totalElements} garments
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <button
                       onClick={() => updateQuery({ page: Math.max(0, pageMeta.number - 1) })}
                       disabled={pageMeta.number === 0}

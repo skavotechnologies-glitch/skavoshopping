@@ -159,7 +159,7 @@ export default function DashboardPage() {
       {/* Charts Row: Revenue Area Chart (8 Cols) & Category Distribution (4 Cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 admin-card space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
               <h2 className="font-bold text-slate-900 text-sm">Revenue Trajectory</h2>
               <p className="text-[11px] text-slate-400">Daily gross electronic revenue breakdown</p>
@@ -184,7 +184,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Recent Orders Table */}
         <div className="lg:col-span-7 admin-card space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
               <h2 className="font-bold text-slate-900 text-sm">Recent Store Orders</h2>
               <p className="text-[11px] text-slate-400">Incoming online & COD purchases</p>
@@ -231,7 +231,7 @@ export default function DashboardPage() {
 
         {/* Low Stock Alerts & Quick Restock */}
         <div className="lg:col-span-5 admin-card space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
               <h2 className="font-bold text-slate-900 text-sm">Critical Inventory Alerts</h2>
               <p className="text-[11px] text-slate-400">Products requiring restock PO</p>

@@ -109,7 +109,7 @@ export default function FAQPage() {
                       >
                         <span>{q.q}</span>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform ${
+                          className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${
                             isOpen ? 'rotate-180 text-blue-600' : ''
                           }`}
                         />

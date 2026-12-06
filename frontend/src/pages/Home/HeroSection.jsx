@@ -65,12 +65,12 @@ export default function HeroSection() {
 
   return (
     <section className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6">
-      <div className="relative rounded-3xl overflow-hidden bg-white text-zinc-950 shadow-2xl shadow-yellow-500/10 min-h-[500px] lg:min-h-[560px] flex items-center border-2 border-yellow-300">
+      <div className="relative rounded-3xl overflow-hidden bg-white text-zinc-950 shadow-2xl shadow-yellow-500/10 min-h-[460px] sm:min-h-[500px] lg:min-h-[560px] flex items-center border-2 border-yellow-300">
         {/* Subtle Yellow ambient glow on pure White background */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-yellow-300/25 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-80 h-80 bg-yellow-200/25 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 w-full px-6 py-12 sm:px-12 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 w-full px-4 py-8 pb-20 sm:px-10 sm:py-12 lg:px-16 lg:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Text Content */}
           <div className="lg:col-span-7 space-y-6">
             <AnimatePresence mode="wait">
@@ -123,7 +123,7 @@ export default function HeroSection() {
                 </div>
               )}
 
-              <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <Link
                   to={slide.linkUrl || '/shop'}
                   className="px-6 py-3.5 rounded-xl text-sm font-bold text-yellow-400 bg-zinc-950 hover:bg-zinc-800 shadow-lg flex items-center justify-center transition-all flex-1 sm:flex-initial"
@@ -142,13 +142,13 @@ export default function HeroSection() {
             </div>
 
             {/* Trust Badges */}
-            <div className="pt-4 flex items-center gap-6 text-xs text-zinc-700 font-semibold border-t border-yellow-300/70">
+            <div className="pt-4 flex flex-wrap items-center gap-3 sm:gap-6 text-xs text-zinc-700 font-semibold border-t border-yellow-300/70">
               <span className="flex items-center gap-1.5">
-                <Crown className="w-4 h-4 text-zinc-950 fill-yellow-400" />
+                <Crown className="w-4 h-4 text-zinc-950 fill-yellow-400 shrink-0" />
                 100% Fine Natural Fibers
               </span>
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-zinc-950 fill-yellow-400" />
+                <ShieldCheck className="w-4 h-4 text-zinc-950 fill-yellow-400 shrink-0" />
                 Complimentary Alterations &amp; Try at Home
               </span>
             </div>
@@ -178,7 +178,7 @@ export default function HeroSection() {
 
         {/* Slide navigation controls */}
         {slides.length > 1 && (
-          <div className="absolute bottom-6 right-6 z-20 flex items-center gap-2 bg-zinc-950/90 backdrop-blur-md p-1.5 rounded-2xl border border-yellow-400/40">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2 bg-zinc-950/90 backdrop-blur-md p-1.5 rounded-2xl border border-yellow-400/40">
             <button
               onClick={() => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)}
               className="p-2 rounded-xl text-zinc-300 hover:text-yellow-400 hover:bg-zinc-900 transition-colors"

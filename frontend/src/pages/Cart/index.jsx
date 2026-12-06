@@ -116,7 +116,7 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-yellow-100">
+                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-yellow-100">
                   <div className="flex items-center border border-zinc-300 rounded-xl bg-yellow-50/50 p-1">
                     <button
                       onClick={() => updateQuantity(item.id, item.quantity - 1)}

@@ -126,7 +126,7 @@ export default function Sidebar({
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block fixed top-0 bottom-0 left-0 z-30 transition-all duration-300 ${
-          collapsed ? 'w-18' : 'w-64'
+          collapsed ? 'w-20' : 'w-64'
         }`}
       >
         {sidebarContent}

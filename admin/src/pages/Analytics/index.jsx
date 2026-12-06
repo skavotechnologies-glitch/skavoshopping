@@ -116,7 +116,7 @@ export default function AnalyticsPage() {
 
       {/* Monthly Gross vs Net Bar Chart */}
       <div className="admin-card space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 className="font-bold text-slate-900 text-sm">Monthly Revenue Comparison (Gross vs Net)</h2>
             <p className="text-[11px] text-slate-400">Chronological volume and margin realization</p>

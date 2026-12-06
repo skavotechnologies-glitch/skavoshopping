@@ -190,7 +190,7 @@ export default function ProductDetailsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
       {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs text-zinc-500 font-medium">
+      <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 font-medium">
         <Link to="/" className="hover:text-yellow-700 transition-colors">Home</Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <Link to="/shop" className="hover:text-yellow-700 transition-colors">Wardrobe</Link>
@@ -374,8 +374,8 @@ export default function ProductDetailsPage() {
 
           {/* Quantity and Actions */}
           <div className="space-y-4 pt-4 border-t border-yellow-200">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center border border-zinc-300 rounded-xl bg-white p-1">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
+              <div className="flex items-center border border-zinc-300 rounded-xl bg-white p-1 shrink-0">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-zinc-800 hover:bg-yellow-50 transition-colors"
@@ -396,7 +396,7 @@ export default function ProductDetailsPage() {
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="flex-1 btn-secondary py-3.5 text-sm font-bold"
+                className="flex-1 min-w-[160px] btn-secondary py-3.5 text-sm font-bold"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Add to Shopping Bag</span>
@@ -451,7 +451,7 @@ export default function ProductDetailsPage() {
 
       {/* Specifications & Craftsmanship Tabs */}
       <div className="pt-8 border-t border-yellow-200">
-        <div className="flex items-center gap-6 border-b border-yellow-200 pb-px">
+        <div className="flex items-center gap-4 sm:gap-6 border-b border-yellow-200 pb-px overflow-x-auto whitespace-nowrap">
           <button
             onClick={() => setActiveTab('specs')}
             className={`pb-4 text-sm font-bold border-b-2 transition-all ${
@@ -591,7 +591,7 @@ export default function ProductDetailsPage() {
 
         {/* Interactive Review Form */}
         {showReviewForm && (
-          <form onSubmit={handleSubmitReview} className="p-6 sm:p-8 rounded-3xl bg-white border-2 border-zinc-950 shadow-xl space-y-5">
+          <form onSubmit={handleSubmitReview} className="p-4 sm:p-8 rounded-3xl bg-white border-2 border-zinc-950 shadow-xl space-y-5">
             <h4 className="font-bold text-zinc-950 text-base">Share Your Experience with {product.name || product.title}</h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

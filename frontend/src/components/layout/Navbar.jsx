@@ -105,15 +105,15 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-md shadow-yellow-400/30 group-hover:scale-105 transition-transform border border-yellow-500/40">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-md shadow-yellow-400/30 group-hover:scale-105 transition-transform border border-yellow-500/40 shrink-0">
               <Crown className="w-5 h-5 fill-black text-black" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-serif font-black tracking-wider text-zinc-950 group-hover:text-yellow-600 transition-colors uppercase">
-                AURELIUS <span className="text-yellow-600 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-xl font-serif font-black tracking-wider text-zinc-950 group-hover:text-yellow-600 transition-colors uppercase truncate">
+                AURELIUS <span className="text-yellow-600 font-sans font-semibold text-xs sm:text-base tracking-widest">SARTORIAL</span>
               </span>
               <span className="text-[9px] tracking-widest font-semibold text-zinc-500 uppercase -mt-0.5 hidden sm:block">
                 Bespoke Menswear Atelier
@@ -158,7 +158,7 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-yellow-200 py-3 z-50 grid grid-cols-1 gap-1"
+                    className="absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-yellow-200 py-3 z-50 grid grid-cols-1 gap-1"
                   >
                     <div className="px-4 py-2 border-b border-yellow-100 bg-yellow-50/60">
                       <p className="text-xs font-bold text-yellow-800 uppercase tracking-wider">
@@ -210,10 +210,10 @@ export default function Navbar() {
           </div>
 
           {/* User Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 md:hidden transition-colors"
+              className="p-2 sm:p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 md:hidden transition-colors"
               aria-label="Open search dialog"
             >
               <Search className="w-5 h-5" />
@@ -221,7 +221,7 @@ export default function Navbar() {
 
             <Link
               to="/wishlist"
-              className="relative p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
+              className="relative p-2 sm:p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
               aria-label="View saved wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -234,7 +234,7 @@ export default function Navbar() {
 
             <Link
               to="/cart"
-              className="relative p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
+              className="relative p-2 sm:p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
               aria-label="View shopping bag"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -263,7 +263,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yellow-400 text-black hover:bg-yellow-300 text-sm font-bold shadow-md shadow-yellow-400/25 transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-2.5 sm:px-4 py-2 rounded-xl bg-yellow-400 text-black hover:bg-yellow-300 text-sm font-bold shadow-md shadow-yellow-400/25 transition-all active:scale-95"
                 >
                   <User className="w-4 h-4" />
                   <span className="hidden sm:inline">Sign In</span>
@@ -277,7 +277,7 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-yellow-200 py-2 z-50 overflow-hidden"
+                    className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-yellow-200 py-2 z-50 overflow-hidden"
                   >
                     <div className="px-4 py-3 border-b border-yellow-100 bg-yellow-50/70">
                       <p className="text-sm font-bold text-zinc-900 truncate">{user?.fullName}</p>

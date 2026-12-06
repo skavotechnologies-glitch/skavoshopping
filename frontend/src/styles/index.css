@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    @apply overflow-x-hidden;
+  }
+
   body {
     @apply bg-white text-zinc-900 antialiased font-sans selection:bg-yellow-400 selection:text-black;
     min-height: 100vh;

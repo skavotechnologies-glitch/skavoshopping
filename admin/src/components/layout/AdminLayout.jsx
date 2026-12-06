@@ -53,7 +53,7 @@ export default function AdminLayout() {
       {/* Main Content Area */}
       <div
         className={`flex-1 flex flex-col transition-all duration-300 min-w-0 ${
-          collapsed ? 'lg:ml-18' : 'lg:ml-64'
+          collapsed ? 'lg:ml-20' : 'lg:ml-64'
         }`}
       >
         <Topbar

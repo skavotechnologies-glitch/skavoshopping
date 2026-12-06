@@ -89,7 +89,7 @@ export default function Topbar({
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in">
+            <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in">
               <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
                 <span className="font-bold text-slate-900 text-xs">Console Alerts</span>
                 <span className="text-[10px] font-semibold text-blue-600">Mark all read</span>
@@ -127,7 +127,7 @@ export default function Topbar({
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in">
+            <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-in fade-in">
               <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/70">
                 <p className="font-bold text-slate-900 text-xs truncate">{adminUser?.fullName}</p>
                 <p className="text-[11px] text-slate-500 truncate">{adminUser?.email}</p>

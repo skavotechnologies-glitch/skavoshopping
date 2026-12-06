@@ -40,13 +40,13 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6 text-white">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-10 shadow-2xl space-y-6 text-white">
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-stone-900 to-amber-900/60 flex items-center justify-center mx-auto text-amber-400 shadow-lg border border-amber-500/20">
             <Crown className="w-6 h-6 fill-amber-400 text-amber-400" />
           </div>
-          <h1 className="text-2xl font-serif font-black tracking-wider text-white uppercase">
+          <h1 className="text-xl sm:text-2xl font-serif font-black tracking-wider text-white uppercase">
             AURELIUS <span className="text-amber-400 font-sans font-light text-base tracking-widest">SARTORIAL</span>
           </h1>
           <p className="text-xs text-stone-400">

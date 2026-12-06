@@ -204,11 +204,11 @@ export default function ProfilePage() {
         </div>
 
         {/* Content Panel (9 Cols) */}
-        <div className="lg:col-span-9 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <div className="lg:col-span-9 bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/80 shadow-sm">
           {/* TAB 1: Profile Details */}
           {activeTab === 'profile' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
                   <h2 className="font-bold text-slate-900 text-base">Personal Information</h2>
                   <p className="text-xs text-slate-500">Manage your basic customer details and communications.</p>
@@ -270,7 +270,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="space-y-1">
                     <span className="text-slate-400 font-semibold uppercase tracking-wider block">Email Address</span>
-                    <p className="text-sm font-bold text-slate-800">{user.email}</p>
+                    <p className="text-sm font-bold text-slate-800 break-all">{user.email}</p>
                   </div>
                   <div className="space-y-1">
                     <span className="text-slate-400 font-semibold uppercase tracking-wider block">Mobile Phone</span>
@@ -290,7 +290,7 @@ export default function ProfilePage() {
           {/* TAB 2: Saved Addresses */}
           {activeTab === 'addresses' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
                   <h2 className="font-bold text-slate-900 text-base">Delivery Addresses</h2>
                   <p className="text-xs text-slate-500">Manage addresses for seamless 1-click checkout.</p>
@@ -400,7 +400,7 @@ export default function ProfilePage() {
       {/* Add Address Modal */}
       {showAddressModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-4">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
             <h3 className="font-bold text-slate-900 text-base">Add New Delivery Address</h3>
 
             <form onSubmit={handleAddAddress} className="space-y-3">
@@ -429,7 +429,7 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">City</label>
                   <input

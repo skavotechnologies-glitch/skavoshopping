@@ -291,7 +291,7 @@ export default function CheckoutPage() {
         </p>
 
         {/* 2-Step Stepper */}
-        <div className="flex items-center gap-3 mt-6">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-6">
           <div
             onClick={() => !pendingRazorpayOrder && setCurrentStep(1)}
             className={`flex items-center gap-2 cursor-pointer text-xs font-bold ${
@@ -310,7 +310,7 @@ export default function CheckoutPage() {
             <span>Delivery Address</span>
           </div>
 
-          <div className="w-10 h-0.5 bg-yellow-300" />
+          <div className="hidden sm:block w-10 h-0.5 bg-yellow-300" />
 
           <div
             className={`flex items-center gap-2 text-xs font-bold ${
@@ -336,8 +336,8 @@ export default function CheckoutPage() {
           <div className="lg:col-span-8 space-y-6">
             {/* STEP 1 */}
             {currentStep === 1 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-yellow-200 shadow-lg space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-yellow-100">
+              <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-yellow-200 shadow-lg space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-yellow-100">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-yellow-400 text-black flex items-center justify-center font-bold">
                       <MapPin className="w-5 h-5" />
@@ -458,8 +458,8 @@ export default function CheckoutPage() {
 
             {/* STEP 2 */}
             {currentStep === 2 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-yellow-200 shadow-lg space-y-8">
-                <div className="flex items-center justify-between pb-4 border-b border-yellow-100">
+              <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-yellow-200 shadow-lg space-y-8">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-yellow-100">
                   <div>
                     <h2 className="font-bold text-zinc-950 text-base">Select Payment Method</h2>
                     <p className="text-xs text-zinc-500">

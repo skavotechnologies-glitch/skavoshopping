@@ -6,7 +6,7 @@ export default function AboutPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
       {/* Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-stone-950 via-stone-900 to-amber-950/60 text-white p-8 sm:p-16 border border-stone-800 shadow-2xl">
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-stone-950 via-stone-900 to-amber-950/60 text-white p-6 sm:p-16 border border-stone-800 shadow-2xl">
         <div className="max-w-2xl space-y-4">
           <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
             THE AURELIUS SARTORIAL NARRATIVE
@@ -54,7 +54,7 @@ export default function AboutPage() {
       </div>
 
       {/* Experience Center Callout */}
-      <div className="bg-stone-950 text-white rounded-3xl p-8 sm:p-12 border border-stone-800 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div className="bg-stone-950 text-white rounded-3xl p-6 sm:p-12 border border-stone-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8">
         <div className="space-y-2">
           <h2 className="text-2xl font-serif font-black text-white">Visit our Atelier Flagship</h2>
           <p className="text-xs text-stone-400 max-w-xl">
