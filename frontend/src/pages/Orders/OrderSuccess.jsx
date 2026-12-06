@@ -73,6 +73,7 @@ export default function OrderSuccessPage() {
   }
 
   const isCod = order.paymentMethod === 'COD';
+  const isRazorpay = order.paymentMethod === 'RAZORPAY';
   const isConfirmed = order.paymentStatus === 'CAPTURED' || order.orderStatus === 'CONFIRMED' || order.orderStatus === 'SHIPPED' || order.orderStatus === 'DELIVERED';
 
   return (
@@ -106,7 +107,9 @@ export default function OrderSuccessPage() {
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto">
             {isCod
-              ? `Your items are queued for express dispatch. Please keep ${formatCurrency(order.totalPayable)} in cash ready for the delivery partner.`
+              ? `Your items are queued for express dispatch. Please keep ${formatCurrency(order.totalPayable || order.totalAmount)} in cash ready for the delivery partner.`
+              : isRazorpay && isConfirmed
+              ? 'Your Razorpay online payment has been verified automatically. Our atelier team is preparing your bespoke garments for dispatch.'
               : 'We have received your order and payment reference. Our atelier team will verify the payment and dispatch your garments in protective suit packaging.'}
           </p>
         </div>
@@ -130,7 +133,7 @@ export default function OrderSuccessPage() {
           <div>
             <span className="text-slate-400 block">Payment Method:</span>
             <span className="font-bold text-slate-800">
-              {isCod ? 'Cash on Delivery (COD)' : 'Business UPI QR'}
+              {isCod ? 'Cash on Delivery (COD)' : isRazorpay ? 'Razorpay Online Pay' : 'Business UPI QR'}
             </span>
           </div>
           <span className="text-slate-300 hidden sm:inline">|</span>
@@ -198,17 +201,17 @@ export default function OrderSuccessPage() {
           </div>
           <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline font-black text-slate-900 text-base">
             <span>{isCod ? 'Cash Due at Doorstep' : 'Total Amount'}</span>
-            <span className="text-blue-600">{formatCurrency(order.totalPayable)}</span>
+            <span className="text-blue-600">{formatCurrency(order.totalPayable ?? order.totalAmount)}</span>
           </div>
         </div>
 
         {/* Delivery Address */}
         <div className="pt-4 border-t border-slate-100 text-xs text-slate-600 space-y-1">
           <h4 className="font-bold text-slate-900 uppercase tracking-wider mb-2">Shipping Destination</h4>
-          <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.shippingAddress?.fullName}</p>
-          <p>{order.shippingAddress?.street}, {order.shippingAddress?.city}</p>
+          <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.customerName || order.shippingAddress?.fullName}</p>
+          <p>{order.shippingAddress?.streetAddress || order.shippingAddress?.street}, {order.shippingAddress?.city}</p>
           <p>{order.shippingAddress?.state} - {order.shippingAddress?.postalCode}, {order.shippingAddress?.country || 'India'}</p>
-          <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.shippingAddress?.phone}</p>
+          <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.customerPhone || order.shippingAddress?.phone}</p>
         </div>
       </div>
     </div>

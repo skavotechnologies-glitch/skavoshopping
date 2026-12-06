@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useCartStore } from '../../store/useCartStore';
 import { useAuthStore } from '../../store/useAuthStore';
-import { orderApi, customerApi } from '../../services/api';
+import { orderApi, customerApi, paymentApi } from '../../services/api';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from '../../store/useToastStore';
 import {
@@ -18,14 +18,13 @@ import {
   ArrowRight,
   ArrowLeft,
   MapPin,
-  User,
-  Phone,
-  Mail,
-  AlertCircle,
   Clock,
   Banknote,
-  Package,
+  CreditCard,
+  Lock,
 } from 'lucide-react';
+
+const RAZORPAY_FALLBACK_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_TfxHIvOznr6zIN';
 
 const checkoutSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
@@ -36,7 +35,7 @@ const checkoutSchema = z.object({
   state: z.string().min(2, 'State is required'),
   postalCode: z.string().min(6, 'Enter a valid 6-digit postal code'),
   country: z.string().default('India'),
-  paymentMethod: z.enum(['UPI_QR', 'COD']).default('UPI_QR'),
+  paymentMethod: z.enum(['RAZORPAY', 'UPI_QR', 'COD']).default('RAZORPAY'),
   transactionId: z.string().optional(),
   notes: z.string().optional(),
 }).superRefine((data, ctx) => {
@@ -57,24 +56,46 @@ const BUSINESS_UPI = {
   merchantCode: 'AURELIUS-MCH-9921',
 };
 
+function ensureRazorpayLoaded() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const existingScript = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
+    if (existingScript) {
+      existingScript.addEventListener('load', () => resolve(Boolean(window.Razorpay)));
+      existingScript.addEventListener('error', () => resolve(false));
+      setTimeout(() => resolve(Boolean(window.Razorpay)), 2500);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, clearCart } = useCartStore();
   const { user, isAuthenticated } = useAuthStore();
 
   const [currentStep, setCurrentStep] = useState(1); // 1 = Delivery Address, 2 = Payment Method & Confirmation
-  const [selectedMethod, setSelectedMethod] = useState('UPI_QR'); // 'UPI_QR' or 'COD'
+  const [selectedMethod, setSelectedMethod] = useState('RAZORPAY'); // 'RAZORPAY' | 'UPI_QR' | 'COD'
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [proofImage, setProofImage] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [savedAddresses, setSavedAddresses] = useState([]);
+  const [pendingRazorpayOrder, setPendingRazorpayOrder] = useState(null);
 
   const {
     register,
     handleSubmit,
     setValue,
     trigger,
-    watch,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(checkoutSchema),
@@ -87,13 +108,11 @@ export default function CheckoutPage() {
       state: 'Karnataka',
       postalCode: '560100',
       country: 'India',
-      paymentMethod: 'UPI_QR',
+      paymentMethod: 'RAZORPAY',
       transactionId: '',
       notes: '',
     },
   });
-
-  const formData = watch();
 
   // Keep form paymentMethod in sync with state
   useEffect(() => {
@@ -119,16 +138,16 @@ export default function CheckoutPage() {
             setValue('country', def.country || 'India');
           }
         }
-      });
+      }).catch(() => {});
     }
   }, [user, setValue]);
 
-  // If cart is empty, redirect to cart page
+  // If cart is empty and no pending Razorpay order is waiting for payment, redirect to cart
   useEffect(() => {
-    if (!cart?.items || cart.items.length === 0) {
+    if ((!cart?.items || cart.items.length === 0) && !pendingRazorpayOrder) {
       navigate('/cart');
     }
-  }, [cart, navigate]);
+  }, [cart, pendingRazorpayOrder, navigate]);
 
   const handleCopyUpi = () => {
     navigator.clipboard.writeText(BUSINESS_UPI.upiId);
@@ -170,11 +189,103 @@ export default function CheckoutPage() {
     }
   };
 
+  const launchRazorpayCheckout = async (placedOrder, customerData) => {
+    const sdkLoaded = await ensureRazorpayLoaded();
+    if (!sdkLoaded || !window.Razorpay) {
+      throw new Error('Razorpay Checkout SDK could not be loaded. Please check your internet connection and try again.');
+    }
+
+    const orderNum = placedOrder.orderNumber || placedOrder.id;
+    const orderTotal = Number(placedOrder.totalAmount ?? placedOrder.totalPayable ?? cart.totalPayable ?? 0);
+
+    let rzpOrderData = null;
+    try {
+      rzpOrderData = await paymentApi.createRazorpayOrder({
+        orderNumber: String(orderNum),
+        amount: orderTotal,
+        currency: 'INR',
+      });
+    } catch (e) {
+      // Fallback to direct key checkout parameters if initiate endpoint fails
+      rzpOrderData = {
+        razorpayOrderId: placedOrder.razorpayOrderId || null,
+        amount: orderTotal,
+        amountInPaise: Math.round(orderTotal * 100),
+        currency: 'INR',
+        keyId: placedOrder.razorpayKeyId || RAZORPAY_FALLBACK_KEY,
+        serverOrderCreated: false,
+      };
+    }
+
+    const keyId = rzpOrderData?.keyId || placedOrder.razorpayKeyId || RAZORPAY_FALLBACK_KEY;
+    const amountInPaise = rzpOrderData?.amountInPaise || Math.round(orderTotal * 100);
+
+    const options = {
+      key: keyId,
+      amount: amountInPaise,
+      currency: rzpOrderData?.currency || 'INR',
+      name: 'AURELIUS SARTORIAL',
+      description: `Order #${orderNum}`,
+      prefill: {
+        name: customerData.fullName,
+        email: customerData.email,
+        contact: customerData.phone,
+      },
+      notes: {
+        store_order_number: String(orderNum),
+        shipping_city: customerData.city,
+      },
+      theme: {
+        color: '#1c1917',
+      },
+      modal: {
+        ondismiss: () => {
+          setIsSubmitting(false);
+          toast.warning('Razorpay checkout closed. Click Pay with Razorpay to complete your payment.');
+        },
+      },
+      handler: async (response) => {
+        try {
+          setIsSubmitting(true);
+          await paymentApi.verifyRazorpay({
+            orderNumber: String(orderNum),
+            razorpayOrderId: response.razorpay_order_id || rzpOrderData?.razorpayOrderId || '',
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature || '',
+          });
+          setPendingRazorpayOrder(null);
+          await clearCart();
+          toast.success('Payment verified via Razorpay! Your bespoke order is confirmed.');
+          navigate(`/order-success/${orderNum}`);
+        } catch (verifyErr) {
+          console.error('Razorpay verification error:', verifyErr);
+          toast.error(verifyErr.message || 'Payment verification failed. Please contact support with Payment ID: ' + response.razorpay_payment_id);
+          setIsSubmitting(false);
+        }
+      },
+    };
+
+    // Only attach order_id when generated by Razorpay Orders API (with live secret)
+    if (rzpOrderData?.serverOrderCreated && rzpOrderData?.razorpayOrderId) {
+      options.order_id = rzpOrderData.razorpayOrderId;
+    }
+
+    const rzpInstance = new window.Razorpay(options);
+    rzpInstance.on('payment.failed', (failureRes) => {
+      const reason = failureRes?.error?.description || 'Payment declined or cancelled.';
+      toast.error(`Razorpay Payment Failed: ${reason}`);
+      setIsSubmitting(false);
+    });
+    rzpInstance.open();
+  };
+
   const handleFinalOrderSubmit = async (data) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
+    const isRazorpay = selectedMethod === 'RAZORPAY';
     const isCod = selectedMethod === 'COD';
+
     const orderPayload = {
       guestEmail: data.email,
       guestName: data.fullName,
@@ -191,8 +302,17 @@ export default function CheckoutPage() {
         defaultAddress: false,
       },
       paymentMethod: selectedMethod,
-      transactionId: isCod ? 'COD-PAY-ON-DELIVERY' : (data.transactionId ? data.transactionId.trim() : ''),
-      paymentProof: isCod ? 'CASH_ON_DELIVERY' : (proofImage || `UTR-${data.transactionId?.trim() || 'SHARED'}`),
+      couponCode: cart.couponCode || undefined,
+      transactionId: isCod
+        ? 'COD-PAY-ON-DELIVERY'
+        : isRazorpay
+        ? 'RAZORPAY-PENDING'
+        : (data.transactionId ? data.transactionId.trim() : ''),
+      paymentProof: isCod
+        ? 'CASH_ON_DELIVERY'
+        : isRazorpay
+        ? `RAZORPAY_CHECKOUT:${RAZORPAY_FALLBACK_KEY}`
+        : (proofImage || `UTR-${data.transactionId?.trim() || 'SHARED'}`),
       notes: data.notes || '',
       items: cart.items.map((it) => ({
         productId: it.productId || it.product?.id,
@@ -202,13 +322,24 @@ export default function CheckoutPage() {
     };
 
     try {
-      const orderFn = isAuthenticated ? orderApi.createOrder : orderApi.createGuestOrder;
-      const placedOrder = await orderFn(orderPayload);
+      let placedOrder = pendingRazorpayOrder;
+
+      if (!placedOrder || !isRazorpay) {
+        const orderFn = isAuthenticated ? orderApi.createOrder : orderApi.createGuestOrder;
+        placedOrder = await orderFn(orderPayload);
+      }
+
+      if (isRazorpay) {
+        setPendingRazorpayOrder(placedOrder);
+        await launchRazorpayCheckout(placedOrder, data);
+        return;
+      }
+
       await clearCart();
       if (isCod) {
-        toast.success('Cash on Delivery Order placed successfully! Warehouse dispatch in progress.');
+        toast.success('Cash on Delivery Order placed successfully! Atelier dispatch in progress.');
       } else {
-        toast.success('Order placed! Payment proof shared with Admin for confirmation.');
+        toast.success('Order placed! Payment proof shared with Atelier Director for confirmation.');
       }
       navigate(`/order-success/${placedOrder.orderNumber || placedOrder.id}`);
     } catch (err) {
@@ -218,32 +349,33 @@ export default function CheckoutPage() {
     }
   };
 
-  const upiDeepLink = `upi://pay?pa=${BUSINESS_UPI.upiId}&pn=${encodeURIComponent(BUSINESS_UPI.name)}&am=${cart.totalPayable}&cu=INR`;
+  const displayAmount = pendingRazorpayOrder?.totalAmount ?? pendingRazorpayOrder?.totalPayable ?? cart.totalPayable;
+  const upiDeepLink = `upi://pay?pa=${BUSINESS_UPI.upiId}&pn=${encodeURIComponent(BUSINESS_UPI.name)}&am=${displayAmount}&cu=INR`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=10&data=${encodeURIComponent(upiDeepLink)}`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Title & Progress Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Checkout & Payment
+        <h1 className="text-2xl sm:text-3xl font-black text-stone-900 tracking-tight font-serif">
+          Atelier Checkout & Payment
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Complete your delivery information and choose your preferred payment method.
+        <p className="text-xs sm:text-sm text-stone-500 mt-1">
+          Complete your delivery address and select Razorpay Online Payment, UPI QR, or Cash on Delivery.
         </p>
 
         {/* 2-Step Stepper */}
         <div className="flex items-center gap-3 mt-6">
           <div
-            onClick={() => setCurrentStep(1)}
+            onClick={() => !pendingRazorpayOrder && setCurrentStep(1)}
             className={`flex items-center gap-2 cursor-pointer text-xs font-bold ${
-              currentStep === 1 ? 'text-blue-600' : 'text-slate-400'
+              currentStep === 1 ? 'text-stone-900' : 'text-stone-400'
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] ${
                 currentStep === 1
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-stone-900 text-white'
                   : 'bg-emerald-100 text-emerald-700'
               }`}
             >
@@ -252,23 +384,23 @@ export default function CheckoutPage() {
             <span>Delivery Address</span>
           </div>
 
-          <div className="w-10 h-0.5 bg-slate-200" />
+          <div className="w-10 h-0.5 bg-stone-200" />
 
           <div
             className={`flex items-center gap-2 text-xs font-bold ${
-              currentStep === 2 ? 'text-blue-600' : 'text-slate-400'
+              currentStep === 2 ? 'text-stone-900' : 'text-stone-400'
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] ${
                 currentStep === 2
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-200 text-slate-600'
+                  ? 'bg-stone-900 text-white'
+                  : 'bg-stone-200 text-stone-600'
               }`}
             >
               2
             </span>
-            <span>Payment Method (UPI QR / COD)</span>
+            <span>Payment Method (Razorpay / UPI / COD)</span>
           </div>
         </div>
       </div>
@@ -279,20 +411,20 @@ export default function CheckoutPage() {
           <div className="lg:col-span-8 space-y-6">
             {/* STEP 1: Delivery Address */}
             {currentStep === 1 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-6">
+                <div className="flex items-center justify-between pb-4 border-b border-stone-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <h2 className="font-bold text-slate-900 text-base">Delivery Address</h2>
-                      <p className="text-xs text-slate-400">Where should we deliver your premium hardware?</p>
+                      <h2 className="font-bold text-stone-900 text-base">Delivery Address</h2>
+                      <p className="text-xs text-stone-400">Where should we dispatch your bespoke menswear?</p>
                     </div>
                   </div>
 
                   {!isAuthenticated && (
-                    <span className="text-[11px] bg-slate-100 text-slate-600 font-semibold px-2.5 py-1 rounded-full">
+                    <span className="text-[11px] bg-stone-100 text-stone-600 font-semibold px-2.5 py-1 rounded-full">
                       Guest Checkout
                     </span>
                   )}
@@ -301,7 +433,7 @@ export default function CheckoutPage() {
                 {/* Form fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Full Name *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Full Name *</label>
                     <input
                       type="text"
                       {...register('fullName')}
@@ -312,7 +444,7 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Email Address *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Email Address *</label>
                     <input
                       type="email"
                       {...register('email')}
@@ -323,7 +455,7 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Phone Number *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Phone Number *</label>
                     <input
                       type="tel"
                       {...register('phone')}
@@ -334,18 +466,18 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Street Address & Landmark *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Street Address & Landmark *</label>
                     <input
                       type="text"
                       {...register('street')}
-                      placeholder="Flat / House No., Apartment name, Street, Landmark"
+                      placeholder="Flat / House No., Residence Name, Street, Landmark"
                       className="input-field"
                     />
                     {errors.street && <p className="text-xs text-rose-500 mt-1">{errors.street.message}</p>}
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">City *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">City *</label>
                     <input
                       type="text"
                       {...register('city')}
@@ -355,7 +487,7 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">State *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">State *</label>
                     <input
                       type="text"
                       {...register('state')}
@@ -365,7 +497,7 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Postal Code (PIN) *</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Postal Code (PIN) *</label>
                     <input
                       type="text"
                       maxLength={6}
@@ -377,12 +509,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">Country</label>
+                    <label className="text-xs font-bold text-stone-700 block mb-1.5">Country</label>
                     <input
                       type="text"
                       disabled
                       value="India"
-                      className="input-field bg-slate-50 text-slate-500 cursor-not-allowed"
+                      className="input-field bg-stone-50 text-stone-500 cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -400,96 +532,196 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {/* STEP 2: Payment Method Selection (UPI QR or Cash on Delivery) */}
+            {/* STEP 2: Payment Method Selection */}
             {currentStep === 2 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-8">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-8">
+                <div className="flex items-center justify-between pb-4 border-b border-stone-100">
                   <div>
-                    <h2 className="font-bold text-slate-900 text-base">Select Payment Method</h2>
-                    <p className="text-xs text-slate-400">Choose Business UPI QR Transfer or Cash on Delivery</p>
+                    <h2 className="font-bold text-stone-900 text-base">Select Payment Method</h2>
+                    <p className="text-xs text-stone-400">
+                      Pay instantly online via Razorpay (Cards/UPI/NetBanking), Business UPI QR, or Cash on Delivery
+                    </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(1)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Edit Address</span>
-                  </button>
+                  {!pendingRazorpayOrder && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(1)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-stone-500 hover:text-stone-800"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Edit Address</span>
+                    </button>
+                  )}
                 </div>
 
+                {pendingRazorpayOrder && (
+                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+                    <div className="text-xs text-amber-900">
+                      <span className="font-bold block">Order #{pendingRazorpayOrder.orderNumber || pendingRazorpayOrder.id} Reserved</span>
+                      <span>Complete your Razorpay payment below to confirm dispatch immediately.</span>
+                    </div>
+                    <span className="font-mono font-bold text-sm text-amber-900 shrink-0">
+                      {formatCurrency(displayAmount)}
+                    </span>
+                  </div>
+                )}
+
                 {/* Method Selector Tabs */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Option 1: Business UPI QR */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {/* Option 1: Razorpay Online Payment */}
                   <div
-                    onClick={() => setSelectedMethod('UPI_QR')}
-                    className={`cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${
+                    onClick={() => setSelectedMethod('RAZORPAY')}
+                    className={`cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                      selectedMethod === 'RAZORPAY'
+                        ? 'border-stone-900 bg-stone-50 shadow-sm'
+                        : 'border-stone-200 hover:border-stone-300 bg-white'
+                    }`}
+                  >
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        selectedMethod === 'RAZORPAY'
+                          ? 'bg-stone-900 text-amber-400'
+                          : 'bg-stone-100 text-stone-600'
+                      }`}
+                    >
+                      <CreditCard className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-stone-900 text-sm">Razorpay Online</span>
+                        <span className="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">
+                          Recommended
+                        </span>
+                      </div>
+                      <p className="text-xs text-stone-500 mt-1">
+                        Cards, UPI, NetBanking & Wallets with instant confirmation.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Option 2: Business UPI QR */}
+                  <div
+                    onClick={() => !pendingRazorpayOrder && setSelectedMethod('UPI_QR')}
+                    className={`p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                      pendingRazorpayOrder ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                    } ${
                       selectedMethod === 'UPI_QR'
                         ? 'border-blue-600 bg-blue-50/40 shadow-sm'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                        : 'border-stone-200 hover:border-stone-300 bg-white'
                     }`}
                   >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         selectedMethod === 'UPI_QR'
                           ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-600'
+                          : 'bg-stone-100 text-stone-600'
                       }`}
                     >
                       <QrCode className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm">Business UPI QR</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-stone-900 text-sm">Direct UPI QR</span>
                         <span className="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full">
-                          Instant
+                          Manual UTR
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Scan with GPay, PhonePe, Paytm or BHIM & submit reference.
+                      <p className="text-xs text-stone-500 mt-1">
+                        Scan QR with GPay, PhonePe, Paytm & submit UTR.
                       </p>
                     </div>
                   </div>
 
-                  {/* Option 2: Cash on Delivery */}
+                  {/* Option 3: Cash on Delivery */}
                   <div
-                    onClick={() => setSelectedMethod('COD')}
-                    className={`cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${
+                    onClick={() => !pendingRazorpayOrder && setSelectedMethod('COD')}
+                    className={`p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${
+                      pendingRazorpayOrder ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                    } ${
                       selectedMethod === 'COD'
                         ? 'border-emerald-600 bg-emerald-50/40 shadow-sm'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                        : 'border-stone-200 hover:border-stone-300 bg-white'
                     }`}
                   >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         selectedMethod === 'COD'
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-100 text-slate-600'
+                          : 'bg-stone-100 text-stone-600'
                       }`}
                     >
                       <Banknote className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 text-sm">Cash on Delivery</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-stone-900 text-sm">Cash on Delivery</span>
                         <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                          Pay at Doorstep
+                          Doorstep Pay
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Pay in cash to the delivery executive when your parcel arrives.
+                      <p className="text-xs text-stone-500 mt-1">
+                        Pay cash upon white-glove parcel delivery.
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* IF OPTION 1: Business UPI QR Card & Inputs */}
+                {/* IF OPTION 1: Razorpay Secure Gateway Card */}
+                {selectedMethod === 'RAZORPAY' && (
+                  <div className="p-6 rounded-3xl bg-gradient-to-br from-stone-950 via-stone-900 to-stone-800 text-white shadow-xl space-y-5 border border-stone-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                          <Lock className="w-3 h-3" />
+                          Razorpay 256-Bit Secured Gateway
+                        </span>
+                        <h3 className="text-lg font-bold tracking-tight pt-1">
+                          Instant Online Payment via Razorpay
+                        </h3>
+                        <p className="text-xs text-stone-300">
+                          Pay securely with Credit/Debit Cards, Google Pay, PhonePe, Paytm UPI, NetBanking, or EMI.
+                        </p>
+                      </div>
+
+                      <div className="bg-white/10 px-4 py-3 rounded-2xl border border-white/15 text-right shrink-0">
+                        <span className="text-[10px] text-stone-300 uppercase tracking-wider block">Amount Payable</span>
+                        <span className="text-2xl font-black text-amber-400">{formatCurrency(displayAmount)}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px]">
+                      <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+                        <span className="font-bold text-white block">UPI Instant</span>
+                        <span className="text-stone-400">GPay, PhonePe, BHIM</span>
+                      </div>
+                      <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+                        <span className="font-bold text-white block">Cards</span>
+                        <span className="text-stone-400">Visa, Mastercard, RuPay</span>
+                      </div>
+                      <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+                        <span className="font-bold text-white block">NetBanking</span>
+                        <span className="text-stone-400">HDFC, ICICI, SBI & more</span>
+                      </div>
+                      <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+                        <span className="font-bold text-white block">Gateway ID</span>
+                        <span className="text-amber-300 font-mono text-[10px]">{RAZORPAY_FALLBACK_KEY}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-stone-300">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>
+                        Clicking <strong>Pay Securely with Razorpay</strong> will open the official Razorpay payment modal. Your order is confirmed immediately upon completion.
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* IF OPTION 2: Business UPI QR Card & Inputs */}
                 {selectedMethod === 'UPI_QR' && (
                   <div className="space-y-6">
-                    {/* Business QR Presentation Card */}
                     <div className="p-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-                      {/* Left info */}
                       <div className="space-y-4 text-center md:text-left flex-1">
                         <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-blue-500/20 text-cyan-300 border border-cyan-500/30">
                           Official Merchant QR
@@ -497,7 +729,7 @@ export default function CheckoutPage() {
 
                         <div>
                           <h3 className="text-lg font-black tracking-tight">{BUSINESS_UPI.name}</h3>
-                          <p className="text-xs text-slate-300 mt-0.5">Authorized Hardware Distribution Desk</p>
+                          <p className="text-xs text-slate-300 mt-0.5">Authorized Sartorial Atelier Desk</p>
                         </div>
 
                         <div className="p-3.5 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 space-y-1.5 max-w-sm">
@@ -518,7 +750,7 @@ export default function CheckoutPage() {
                         <div className="pt-1">
                           <span className="text-[11px] text-slate-300 block">Total Exact Amount to Pay:</span>
                           <span className="text-3xl font-black text-emerald-400">
-                            {formatCurrency(cart.totalPayable)}
+                            {formatCurrency(displayAmount)}
                           </span>
                         </div>
 
@@ -527,7 +759,6 @@ export default function CheckoutPage() {
                         </div>
                       </div>
 
-                      {/* Right QR Image */}
                       <div className="bg-white p-4 rounded-3xl shadow-2xl flex flex-col items-center justify-center shrink-0">
                         <img
                           src={qrCodeUrl}
@@ -535,13 +766,12 @@ export default function CheckoutPage() {
                           className="w-48 h-48 sm:w-56 sm:h-56 object-contain"
                         />
                         <div className="text-center pt-2">
-                          <span className="text-[11px] font-bold text-slate-800 block">Scan to Pay {formatCurrency(cart.totalPayable)}</span>
+                          <span className="text-[11px] font-bold text-slate-800 block">Scan to Pay {formatCurrency(displayAmount)}</span>
                           <span className="text-[10px] text-slate-400 font-mono">Instant Verification</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Step 2 Inputs: Transaction Reference & Proof Upload */}
                     <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-5">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
                         <CheckCircle2 className="w-4 h-4 text-blue-600" />
@@ -549,7 +779,6 @@ export default function CheckoutPage() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* UTR Number */}
                         <div>
                           <label className="text-xs font-bold text-slate-800 block mb-1">
                             12-Digit UPI Reference / UTR Number *
@@ -568,7 +797,6 @@ export default function CheckoutPage() {
                           </p>
                         </div>
 
-                        {/* Screenshot Upload */}
                         <div>
                           <label className="text-xs font-bold text-slate-800 block mb-1">
                             Upload Payment Screenshot / Proof (Optional)
@@ -587,7 +815,6 @@ export default function CheckoutPage() {
                         </div>
                       </div>
 
-                      {/* Screenshot Preview */}
                       {proofImage && (
                         <div className="p-3 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -616,7 +843,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                {/* IF OPTION 2: Cash on Delivery Information Card */}
+                {/* IF OPTION 3: Cash on Delivery Information Card */}
                 {selectedMethod === 'COD' && (
                   <div className="p-6 rounded-3xl bg-emerald-50/70 border border-emerald-200/80 space-y-4">
                     <div className="flex items-center gap-3">
@@ -633,17 +860,13 @@ export default function CheckoutPage() {
                       <div className="flex justify-between items-center pb-2 border-b border-slate-100">
                         <span className="text-slate-600">Total Cash Due at Delivery:</span>
                         <span className="font-black text-slate-900 text-base">
-                          {formatCurrency(cart.totalPayable)}
+                          {formatCurrency(displayAmount)}
                         </span>
                       </div>
-                      <p className="text-slate-600">
-                        • Please keep exact cash ready at the time of delivery.
-                      </p>
-                      <p className="text-slate-600">
-                        • Our delivery partner will hand over your sealed package upon cash payment receipt.
-                      </p>
+                      <p className="text-slate-600">• Please keep exact cash ready at the time of delivery.</p>
+                      <p className="text-slate-600">• Our delivery partner will hand over your sealed garment parcel upon cash receipt.</p>
                       <p className="text-emerald-700 font-semibold">
-                        • Your order is directly confirmed and queued for immediate warehouse dispatch.
+                        • Your order is directly confirmed and queued for immediate atelier dispatch.
                       </p>
                     </div>
                   </div>
@@ -651,39 +874,43 @@ export default function CheckoutPage() {
 
                 {/* Delivery Notes */}
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1">
-                    Order Notes / Delivery Instructions (Optional)
+                  <label className="text-xs font-semibold text-stone-700 block mb-1">
+                    Order Notes / Tailoring & Delivery Instructions (Optional)
                   </label>
                   <input
                     type="text"
                     {...register('notes')}
-                    placeholder="e.g. Call before delivery, leave with security"
+                    placeholder="e.g. Call before delivery, include suit garment bag"
                     className="input-field"
                   />
                 </div>
 
                 {/* Final Submit Button */}
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="text-xs text-slate-500 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                  <div className="text-xs text-stone-500 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-amber-700 shrink-0" />
                     <span>
-                      {selectedMethod === 'COD'
+                      {selectedMethod === 'RAZORPAY'
+                        ? 'Instant gateway verification & automatic order confirmation.'
+                        : selectedMethod === 'COD'
                         ? 'Order will be confirmed and processed for immediate courier dispatch.'
-                        : 'Admin will verify payment proof and dispatch order.'}
+                        : 'Atelier admin will verify payment proof and dispatch order.'}
                     </span>
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="btn-primary py-3.5 px-8 text-sm font-bold shadow-xl shadow-blue-500/20 w-full sm:w-auto"
+                    className="btn-primary py-3.5 px-8 text-sm font-bold shadow-xl w-full sm:w-auto"
                   >
                     {isSubmitting ? (
-                      <span>Placing Order...</span>
+                      <span>{selectedMethod === 'RAZORPAY' ? 'Opening Razorpay...' : 'Placing Order...'}</span>
+                    ) : selectedMethod === 'RAZORPAY' ? (
+                      <span>Pay Securely with Razorpay ({formatCurrency(displayAmount)})</span>
                     ) : selectedMethod === 'COD' ? (
-                      <span>Confirm Cash on Delivery Order ({formatCurrency(cart.totalPayable)})</span>
+                      <span>Confirm Cash on Delivery Order ({formatCurrency(displayAmount)})</span>
                     ) : (
-                      <span>Confirm & Place Order ({formatCurrency(cart.totalPayable)})</span>
+                      <span>Confirm & Place Order ({formatCurrency(displayAmount)})</span>
                     )}
                   </button>
                 </div>
@@ -693,59 +920,66 @@ export default function CheckoutPage() {
 
           {/* Right Column: Order Items & Pricing Summary (4 Cols) */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-5 sticky top-28">
-              <h3 className="font-black text-slate-900 text-base">Hardware Itemization</h3>
+            <div className="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-sm space-y-5 sticky top-28">
+              <h3 className="font-black text-stone-900 text-base font-serif">Garment Itemization</h3>
 
-              <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 pr-1">
+              <div className="max-h-60 overflow-y-auto divide-y divide-stone-100 pr-1">
                 {cart.items.map((it) => (
                   <div key={it.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2.5 overflow-hidden">
                       <img
                         src={it.product?.primaryImage || it.product?.thumbnail || (typeof it.product?.images?.[0] === 'string' ? it.product?.images[0] : it.product?.images?.[0]?.imageUrl)}
                         alt=""
-                        className="w-10 h-10 object-contain rounded-xl bg-slate-50 p-1 border border-slate-100 shrink-0"
+                        className="w-10 h-12 object-cover rounded-xl bg-stone-50 border border-stone-100 shrink-0"
                       />
                       <div className="truncate">
-                        <p className="font-bold text-slate-900 truncate">{it.product?.name || it.product?.title}</p>
-                        <span className="text-[11px] text-slate-400">Qty: {it.quantity}</span>
+                        <p className="font-bold text-stone-900 truncate">{it.product?.name || it.product?.title}</p>
+                        <span className="text-[11px] text-stone-400">Qty: {it.quantity}</span>
                       </div>
                     </div>
-                    <span className="font-bold text-slate-800 shrink-0">
+                    <span className="font-bold text-stone-800 shrink-0">
                       {formatCurrency((it.unitPrice || it.product?.sellingPrice || 0) * it.quantity)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-600">
+              <div className="pt-3 border-t border-stone-100 space-y-2 text-xs">
+                <div className="flex justify-between text-stone-600">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-slate-900">{formatCurrency(cart.subtotal)}</span>
+                  <span className="font-semibold text-stone-900">{formatCurrency(cart.subtotal)}</span>
                 </div>
 
-                <div className="flex justify-between text-slate-600">
-                  <span>Expedited Shipping</span>
+                {cart.discount > 0 && (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Privilege Discount</span>
+                    <span className="font-semibold">-{formatCurrency(cart.discount)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between text-stone-600">
+                  <span>White-Glove Shipping</span>
                   <span className="font-semibold text-emerald-600 uppercase">
                     {cart.shippingFee === 0 ? 'FREE' : formatCurrency(cart.shippingFee)}
                   </span>
                 </div>
 
-                <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline">
-                  <span className="text-sm font-bold text-slate-900">Total Payable</span>
-                  <span className="text-xl font-black text-slate-900">
-                    {formatCurrency(cart.totalPayable)}
+                <div className="pt-3 border-t border-stone-200 flex justify-between items-baseline">
+                  <span className="text-sm font-bold text-stone-900">Total Payable</span>
+                  <span className="text-xl font-black text-stone-900">
+                    {formatCurrency(displayAmount)}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 space-y-2 text-[11px] text-slate-400">
+              <div className="pt-4 border-t border-stone-100 space-y-2 text-[11px] text-stone-400">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>100% Genuine Brand Hardware Warranty</span>
+                  <span>100% Authentic Sartorial Craftsmanship</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span>Air Express Shipping with Live Tracking</span>
+                  <Truck className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>Air Express Garment Carrier with Live Tracking</span>
                 </div>
               </div>
             </div>

@@ -30,6 +30,7 @@ public class OrderDto {
     private String trackingNumber;
     private java.time.LocalDate estimatedDelivery;
     private String razorpayOrderId;
+    private String razorpayKeyId;
     private List<OrderItemDto> items = new ArrayList<>();
     private List<OrderStatusHistoryDto> statusHistory = new ArrayList<>();
     private Instant createdAt;
@@ -196,6 +197,14 @@ public class OrderDto {
 
     public void setRazorpayOrderId(String razorpayOrderId) {
         this.razorpayOrderId = razorpayOrderId;
+    }
+
+    public String getRazorpayKeyId() {
+        return razorpayKeyId;
+    }
+
+    public void setRazorpayKeyId(String razorpayKeyId) {
+        this.razorpayKeyId = razorpayKeyId;
     }
 
     public List<OrderItemDto> getItems() {

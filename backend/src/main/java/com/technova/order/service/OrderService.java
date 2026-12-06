@@ -126,6 +126,7 @@ public class OrderService {
         if (order.getPaymentMethod() == PaymentMethod.RAZORPAY) {
             RazorpayOrderDto rzp = paymentService.createRazorpayOrder(order.getOrderNumber());
             dto.setRazorpayOrderId(rzp.getRazorpayOrderId());
+            dto.setRazorpayKeyId(rzp.getKeyId());
         }
 
         return dto;
@@ -154,6 +155,7 @@ public class OrderService {
         if (order.getPaymentMethod() == PaymentMethod.RAZORPAY) {
             RazorpayOrderDto rzp = paymentService.createRazorpayOrder(order.getOrderNumber());
             dto.setRazorpayOrderId(rzp.getRazorpayOrderId());
+            dto.setRazorpayKeyId(rzp.getKeyId());
         }
 
         return dto;

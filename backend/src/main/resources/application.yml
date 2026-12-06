@@ -54,7 +54,7 @@ technova:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:5173,https://*.vercel.app}
   razorpay:
-    key-id: ${RAZORPAY_KEY_ID:rzp_test_technova12345}
+    key-id: ${RAZORPAY_KEY_ID:rzp_test_TfxHIvOznr6zIN}
     key-secret: ${RAZORPAY_KEY_SECRET:test_secret_technova_67890}
     webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:whsec_technova_test_secret}
   cloudinary:

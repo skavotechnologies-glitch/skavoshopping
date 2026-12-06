@@ -500,36 +500,61 @@ export async function handleMockRequest(config) {
 
   // --- ORDERS & CHECKOUT ---
   if (url.includes('/orders') && method === 'POST') {
-    const { customerInfo, shippingAddress, paymentMethod, items, couponCode } = data;
+    const {
+      customerInfo,
+      guestName,
+      guestEmail,
+      guestPhone,
+      shippingAddress,
+      paymentMethod = 'RAZORPAY',
+      transactionId,
+      paymentProof,
+      notes,
+      items,
+      couponCode,
+    } = data;
     const calculated = recalculateCart(items, couponCode);
+    const resolvedName = customerInfo?.fullName || guestName || shippingAddress?.fullName || 'Guest Customer';
+    const resolvedEmail = customerInfo?.email || guestEmail || 'guest@aurelius.com';
+    const resolvedPhone = customerInfo?.phone || guestPhone || shippingAddress?.phone || '';
+    const orderNum = `AS-${Math.floor(100000 + Math.random() * 900000)}`;
 
     const newOrder = {
-      id: `TN-ORD-${Math.floor(100000 + Math.random() * 900000)}`,
+      id: orderNum,
+      orderNumber: orderNum,
       userId: currentUser?.id || 'guest',
       customerInfo: {
-        fullName: customerInfo.fullName,
-        email: customerInfo.email,
-        phone: customerInfo.phone,
+        fullName: resolvedName,
+        email: resolvedEmail,
+        phone: resolvedPhone,
       },
+      customerName: resolvedName,
+      customerEmail: resolvedEmail,
+      customerPhone: resolvedPhone,
       shippingAddress,
-      paymentMethod, // 'RAZORPAY' or 'COD'
-      paymentStatus: paymentMethod === 'COD' ? 'PENDING' : 'PAID',
-      orderStatus: 'CONFIRMED',
+      paymentMethod, // 'RAZORPAY', 'UPI_QR', or 'COD'
+      paymentStatus: paymentMethod === 'COD' || paymentMethod === 'RAZORPAY' ? 'PENDING' : 'PENDING',
+      orderStatus: paymentMethod === 'COD' ? 'CONFIRMED' : 'PENDING',
+      transactionId: transactionId || null,
+      paymentProof: paymentProof || null,
+      notes: notes || '',
       items: calculated.items,
       subtotal: calculated.subtotal,
       shippingFee: calculated.shippingFee,
       discount: calculated.discount,
       couponCode: calculated.couponCode,
       totalPayable: calculated.totalPayable,
+      totalAmount: calculated.totalPayable,
+      razorpayKeyId: 'rzp_test_TfxHIvOznr6zIN',
       createdAt: new Date().toISOString(),
       trackingNumber: `EXP-${Math.floor(10000000 + Math.random() * 90000000)}`,
       estimatedDelivery: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
       trackingTimeline: [
-        { status: 'Order Placed', time: new Date().toISOString(), completed: true, description: 'Order verified and confirmed by TECHNOVA' },
-        { status: 'Processing & Quality Check', time: new Date(Date.now() + 3600000).toISOString(), completed: true, description: 'Serial numbers verified and packaged securely' },
-        { status: 'Handed to Courier (BlueDart Air)', time: 'Pending dispatch', completed: false, description: 'Assigned to flight express courier' },
+        { status: 'Order Placed', time: new Date().toISOString(), completed: true, description: 'Order initialized with AURELIUS SARTORIAL' },
+        { status: 'Atelier Quality Check', time: new Date(Date.now() + 3600000).toISOString(), completed: paymentMethod === 'COD', description: 'Garments pressed and inspected' },
+        { status: 'Handed to Courier (Air Express)', time: 'Pending dispatch', completed: false, description: 'Assigned to white-glove express courier' },
         { status: 'Out for Delivery', time: 'Pending', completed: false, description: 'Courier partner will contact recipient' },
-        { status: 'Delivered', time: 'Estimated within 48h', completed: false, description: 'OTP verification required at delivery' },
+        { status: 'Delivered', time: 'Estimated within 48h', completed: false, description: 'Signature / OTP verification required at delivery' },
       ],
     };
 
@@ -537,8 +562,9 @@ export async function handleMockRequest(config) {
     orders.unshift(newOrder);
     setStored(STORAGE_KEYS.ORDERS, orders);
 
-    // Clear server cart after order placement
-    setStored(STORAGE_KEYS.SERVER_CART, recalculateCart([], null));
+    if (paymentMethod !== 'RAZORPAY') {
+      setStored(STORAGE_KEYS.SERVER_CART, recalculateCart([], null));
+    }
 
     return { status: 201, data: newOrder };
   }
@@ -583,27 +609,38 @@ export async function handleMockRequest(config) {
 
   // --- PAYMENTS ---
   if (url.includes('/payments/razorpay/create-order') && method === 'POST') {
-    const { amount, currency = 'INR', receipt } = data;
+    const { amount = 0, currency = 'INR', orderNumber, receipt } = data;
     return {
       status: 200,
       data: {
-        razorpayOrderId: `order_rzp_${Date.now()}`,
-        amount: Math.round(amount * 100), // In paise
+        razorpayOrderId: null,
+        serverOrderCreated: false,
+        orderNumber: orderNumber || receipt || `rcpt_${Date.now()}`,
+        amount: Number(amount),
+        amountInPaise: Math.round(Number(amount) * 100),
         currency,
-        keyId: 'rzp_test_technova12345',
-        receipt: receipt || `rcpt_${Date.now()}`,
+        keyId: 'rzp_test_TfxHIvOznr6zIN',
       },
     };
   }
 
   if (url.includes('/payments/razorpay/verify') && method === 'POST') {
-    // In production backend, this validates HMAC SHA256 signature
+    const { orderNumber, razorpayPaymentId } = data;
+    const orders = getStored(STORAGE_KEYS.ORDERS, []);
+    const idx = orders.findIndex((o) => o.orderNumber === orderNumber || o.id === orderNumber);
+    if (idx > -1) {
+      orders[idx].paymentStatus = 'CAPTURED';
+      orders[idx].orderStatus = 'CONFIRMED';
+      orders[idx].transactionId = razorpayPaymentId || orders[idx].transactionId;
+      setStored(STORAGE_KEYS.ORDERS, orders);
+    }
+    setStored(STORAGE_KEYS.SERVER_CART, recalculateCart([], null));
     return {
       status: 200,
       data: {
         verified: true,
-        message: 'Payment verified successfully via Spring Boot backend HMAC signature validation',
-        paymentId: data.razorpayPaymentId || `pay_${Date.now()}`,
+        message: 'Payment verified successfully via Razorpay gateway',
+        paymentId: razorpayPaymentId || `pay_${Date.now()}`,
       },
     };
   }

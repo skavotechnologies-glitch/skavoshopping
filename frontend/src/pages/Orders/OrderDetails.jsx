@@ -53,6 +53,7 @@ export default function OrderDetailsPage() {
   }
 
   const isCod = order.paymentMethod === 'COD';
+  const isRazorpay = order.paymentMethod === 'RAZORPAY';
   const isPaymentConfirmed = order.paymentStatus === 'CAPTURED' || order.orderStatus === 'CONFIRMED' || order.orderStatus === 'PROCESSING' || order.orderStatus === 'PACKED' || order.orderStatus === 'SHIPPED' || order.orderStatus === 'DELIVERED';
   const isShipped = order.orderStatus === 'SHIPPED' || order.orderStatus === 'OUT_FOR_DELIVERY' || order.orderStatus === 'DELIVERED';
   const isDelivered = order.orderStatus === 'DELIVERED';
@@ -66,14 +67,14 @@ export default function OrderDetailsPage() {
           time: formatDate(order.createdAt, true),
         },
         {
-          title: 'Warehouse Preparation',
-          desc: 'Items packed and prepared for immediate carrier pickup',
+          title: 'Atelier Preparation',
+          desc: 'Garments inspected, pressed, and packaged in suit carriers',
           completed: true,
           time: 'Confirmed',
         },
         {
           title: 'Dispatched & In Transit',
-          desc: isShipped ? `Carrier: ${order.carrier || 'TECHNOVA Express'} (AWB: ${order.trackingNumber || 'Assigned'})` : 'Awaiting carrier handover',
+          desc: isShipped ? `Carrier: ${order.carrier || 'Aurelius Express'} (AWB: ${order.trackingNumber || 'Assigned'})` : 'Awaiting carrier handover',
           completed: isShipped,
           time: isShipped ? 'In Transit' : 'Scheduled',
         },
@@ -82,6 +83,33 @@ export default function OrderDetailsPage() {
           desc: isDelivered ? 'Delivered successfully and cash collected by courier partner' : 'Courier executive will collect cash upon doorstep handover',
           completed: isDelivered,
           time: isDelivered ? 'Delivered' : 'Pending Delivery',
+        },
+      ]
+    : isRazorpay
+    ? [
+        {
+          title: 'Order Placed via Razorpay Gateway',
+          desc: order.transactionId ? `Razorpay Payment ID: ${order.transactionId}` : 'Initiated via Razorpay Online Checkout',
+          completed: true,
+          time: formatDate(order.createdAt, true),
+        },
+        {
+          title: 'Online Payment Captured & Verified',
+          desc: isPaymentConfirmed ? 'Payment verified securely by Razorpay gateway' : 'Awaiting Razorpay payment completion',
+          completed: isPaymentConfirmed,
+          time: isPaymentConfirmed ? 'Captured' : 'Pending',
+        },
+        {
+          title: 'Dispatched & In Transit',
+          desc: isShipped ? `Carrier: ${order.carrier || 'Aurelius Express'} (AWB: ${order.trackingNumber || 'Assigned'})` : 'Atelier is preparing your garments for dispatch',
+          completed: isShipped,
+          time: isShipped ? 'In Transit' : 'Scheduled',
+        },
+        {
+          title: 'Delivered',
+          desc: isDelivered ? 'Delivered successfully to destination' : 'Delivery expected upon arrival in your area',
+          completed: isDelivered,
+          time: isDelivered ? 'Delivered' : 'Upcoming',
         },
       ]
     : [
@@ -221,7 +249,7 @@ export default function OrderDetailsPage() {
           </div>
           <div className="pt-3 border-t border-slate-200 flex justify-between font-black text-slate-900 text-base">
             <span>{isCod ? 'Cash Due upon Delivery' : 'Total Payable'}</span>
-            <span className="text-blue-600">{formatCurrency(order.totalPayable)}</span>
+            <span className="text-blue-600">{formatCurrency(order.totalPayable ?? order.totalAmount)}</span>
           </div>
         </div>
 
@@ -231,10 +259,10 @@ export default function OrderDetailsPage() {
             <span className="font-bold text-slate-900 uppercase tracking-wider block mb-1">
               Delivery Destination
             </span>
-            <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.shippingAddress?.fullName}</p>
-            <p className="text-slate-600">{order.shippingAddress?.street}</p>
+            <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.customerName || order.shippingAddress?.fullName}</p>
+            <p className="text-slate-600">{order.shippingAddress?.streetAddress || order.shippingAddress?.street}</p>
             <p className="text-slate-600">{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.postalCode}</p>
-            <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.shippingAddress?.phone}</p>
+            <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.customerPhone || order.shippingAddress?.phone}</p>
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
@@ -242,21 +270,36 @@ export default function OrderDetailsPage() {
               Payment Information
             </span>
             <div className="flex items-center gap-1.5 text-blue-700 font-bold">
-              {isCod ? <Banknote className="w-4 h-4 text-emerald-600" /> : <QrCode className="w-4 h-4" />}
-              <span>{isCod ? 'Cash on Delivery (Pay at Doorstep)' : 'Business UPI QR Payment'}</span>
+              {isCod ? (
+                <Banknote className="w-4 h-4 text-emerald-600" />
+              ) : isRazorpay ? (
+                <CreditCard className="w-4 h-4 text-stone-900" />
+              ) : (
+                <QrCode className="w-4 h-4" />
+              )}
+              <span>
+                {isCod
+                  ? 'Cash on Delivery (Pay at Doorstep)'
+                  : isRazorpay
+                  ? 'Razorpay Online Payment'
+                  : 'Business UPI QR Payment'}
+              </span>
             </div>
             {order.transactionId && !isCod && (
               <p className="text-slate-700 font-mono text-[11px]">
-                Submitted UTR: <strong className="text-slate-900">{order.transactionId}</strong>
+                {isRazorpay ? 'Payment ID:' : 'Submitted UTR:'}{' '}
+                <strong className="text-slate-900">{order.transactionId}</strong>
               </p>
             )}
             <p className="text-slate-600">
               Payment Status:{' '}
               <strong className={order.paymentStatus === 'CAPTURED' ? 'text-emerald-600' : 'text-amber-600'}>
                 {order.paymentStatus === 'CAPTURED'
-                  ? 'Paid / Cash Collected'
+                  ? 'Paid / Confirmed'
                   : isCod
                   ? 'Cash to be collected upon delivery'
+                  : isRazorpay
+                  ? 'Pending Gateway Confirmation'
                   : 'Awaiting Admin Verification'}
               </strong>
             </p>

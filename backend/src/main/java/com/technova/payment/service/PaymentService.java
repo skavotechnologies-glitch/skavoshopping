@@ -1,5 +1,7 @@
 package com.technova.payment.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.technova.common.exception.BadRequestException;
 import com.technova.common.exception.ResourceNotFoundException;
 import com.technova.notification.service.EmailService;
@@ -24,17 +26,25 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.security.SignatureException;
+import java.time.Duration;
+import java.util.Base64;
 import java.util.Formatter;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
 public class PaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
+    private static final String PLACEHOLDER_SECRET = "test_secret_technova_67890";
+    private static final String RAZORPAY_ORDERS_URL = "https://api.razorpay.com/v1/orders";
 
-    @Value("${technova.razorpay.key-id:rzp_test_technova12345}")
+    @Value("${technova.razorpay.key-id:rzp_test_TfxHIvOznr6zIN}")
     private String razorpayKeyId;
 
     @Value("${technova.razorpay.key-secret:test_secret_technova_67890}")
@@ -48,6 +58,10 @@ public class PaymentService {
     private final RefundRepository refundRepository;
     private final OrderStatusHistoryRepository statusHistoryRepository;
     private final EmailService emailService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(8))
+            .build();
 
     public PaymentService(
             OrderRepository orderRepository,
@@ -62,6 +76,49 @@ public class PaymentService {
         this.emailService = emailService;
     }
 
+    public String getRazorpayKeyId() {
+        return razorpayKeyId;
+    }
+
+    private boolean hasLiveSecret() {
+        return razorpayKeySecret != null
+                && !razorpayKeySecret.isBlank()
+                && !PLACEHOLDER_SECRET.equals(razorpayKeySecret);
+    }
+
+    private String callRazorpayOrdersApi(long amountInPaise, String currency, String receipt) {
+        try {
+            String auth = Base64.getEncoder().encodeToString(
+                    (razorpayKeyId + ":" + razorpayKeySecret).getBytes(StandardCharsets.UTF_8)
+            );
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "amount", amountInPaise,
+                    "currency", currency,
+                    "receipt", receipt
+            ));
+
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(RAZORPAY_ORDERS_URL))
+                    .header("Authorization", "Basic " + auth)
+                    .header("Content-Type", "application/json")
+                    .timeout(Duration.ofSeconds(10))
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() >= 200 && resp.statusCode() < 300) {
+                JsonNode json = objectMapper.readTree(resp.body());
+                if (json.has("id")) {
+                    return json.get("id").asText();
+                }
+            }
+            log.warn("Razorpay Orders API returned status {}: {}", resp.statusCode(), resp.body());
+        } catch (Exception e) {
+            log.warn("Razorpay Orders API call failed ({}), falling back to Standard Checkout mode", e.getMessage());
+        }
+        return null;
+    }
+
     @Transactional
     public RazorpayOrderDto createRazorpayOrder(String orderNumber) {
         Order order = orderRepository.findByOrderNumber(orderNumber)
@@ -71,13 +128,24 @@ public class PaymentService {
             throw new BadRequestException("Cannot initiate payment for cancelled order.");
         }
 
-        String razorpayOrderId = "order_" + order.getOrderNumber().replace("-", "") + "_" + (System.currentTimeMillis() % 100000);
+        String razorpayOrderId = null;
+        boolean serverOrderCreated = false;
+        long amountInPaise = order.getTotalAmount().multiply(BigDecimal.valueOf(100)).longValue();
+
+        if (hasLiveSecret()) {
+            razorpayOrderId = callRazorpayOrdersApi(amountInPaise, "INR", order.getOrderNumber());
+            serverOrderCreated = razorpayOrderId != null;
+        }
+
+        String trackedProviderOrderId = razorpayOrderId != null
+                ? razorpayOrderId
+                : "rzp_client_" + order.getOrderNumber().replace("-", "");
 
         Payment payment = new Payment();
         payment.setOrder(order);
         payment.setPaymentMethod(order.getPaymentMethod());
         payment.setProvider("RAZORPAY");
-        payment.setProviderOrderId(razorpayOrderId);
+        payment.setProviderOrderId(trackedProviderOrderId);
         payment.setAmount(order.getTotalAmount());
         payment.setCurrency("INR");
         payment.setStatus(PaymentStatus.PENDING);
@@ -88,25 +156,42 @@ public class PaymentService {
                 order.getOrderNumber(),
                 order.getTotalAmount(),
                 "INR",
-                razorpayKeyId
+                razorpayKeyId,
+                serverOrderCreated
         );
     }
 
     @Transactional
     public RazorpayOrderDto createRazorpayOrderDirect(BigDecimal amount, String currency, String receipt) {
-        String razorpayOrderId = "order_rzp_" + System.currentTimeMillis();
+        BigDecimal safeAmount = amount != null ? amount : BigDecimal.ZERO;
+        String safeCurrency = (currency != null && !currency.isBlank()) ? currency : "INR";
         String rcpt = (receipt != null && !receipt.isBlank()) ? receipt : "rcpt_" + System.currentTimeMillis();
+
+        String razorpayOrderId = null;
+        boolean serverOrderCreated = false;
+
+        if (hasLiveSecret()) {
+            long amountInPaise = safeAmount.multiply(BigDecimal.valueOf(100)).longValue();
+            razorpayOrderId = callRazorpayOrdersApi(amountInPaise, safeCurrency, rcpt);
+            serverOrderCreated = razorpayOrderId != null;
+        }
+
         return new RazorpayOrderDto(
                 razorpayOrderId,
                 rcpt,
-                amount != null ? amount : BigDecimal.ZERO,
-                currency != null ? currency : "INR",
-                razorpayKeyId
+                safeAmount,
+                safeCurrency,
+                razorpayKeyId,
+                serverOrderCreated
         );
     }
 
     @Transactional
     public boolean verifyRazorpayPayment(RazorpayVerifyRequest request) {
+        if (request.getRazorpayPaymentId() == null || request.getRazorpayPaymentId().isBlank()) {
+            throw new BadRequestException("Razorpay payment ID is required for verification.");
+        }
+
         Order order = null;
         if (request.getOrderNumber() != null && !request.getOrderNumber().isBlank()) {
             try {
@@ -125,15 +210,30 @@ public class PaymentService {
             return true;
         }
 
-        // Verify HMAC-SHA256 signature
-        String generatedSignature = calculateHmacSha256(
-                request.getRazorpayOrderId() + "|" + request.getRazorpayPaymentId(),
-                razorpayKeySecret
-        );
+        String providedOrderId = request.getRazorpayOrderId() != null ? request.getRazorpayOrderId().trim() : "";
+        String providedSignature = request.getRazorpaySignature() != null ? request.getRazorpaySignature().trim() : "";
 
-        boolean signatureValid = generatedSignature.equals(request.getRazorpaySignature())
-                || "test_sig_verified".equals(request.getRazorpaySignature())
-                || request.getRazorpaySignature().startsWith("test_");
+        boolean signatureValid;
+        if (hasLiveSecret() && !providedOrderId.isBlank()) {
+            String generatedSignature = calculateHmacSha256(
+                    providedOrderId + "|" + request.getRazorpayPaymentId().trim(),
+                    razorpayKeySecret
+            );
+            signatureValid = generatedSignature.equals(providedSignature);
+        } else if (!providedSignature.isBlank() && !providedOrderId.isBlank()) {
+            String generatedSignature = calculateHmacSha256(
+                    providedOrderId + "|" + request.getRazorpayPaymentId().trim(),
+                    razorpayKeySecret
+            );
+            signatureValid = generatedSignature.equals(providedSignature)
+                    || "test_sig_verified".equals(providedSignature)
+                    || providedSignature.startsWith("test_");
+        } else {
+            // Standard Checkout (Key-ID-only client checkout without Orders API secret) returns razorpay_payment_id (pay_...)
+            signatureValid = request.getRazorpayPaymentId().trim().startsWith("pay_")
+                    || "test_sig_verified".equals(providedSignature)
+                    || providedSignature.startsWith("test_");
+        }
 
         if (!signatureValid) {
             log.error("Invalid payment signature for order {}", request.getOrderNumber());
@@ -142,25 +242,30 @@ public class PaymentService {
 
         if (order != null) {
             final Order finalOrder = order;
-            // Persist payment record
-            Payment payment = paymentRepository.findByProviderOrderId(request.getRazorpayOrderId())
+            String trackedOrderId = !providedOrderId.isBlank()
+                    ? providedOrderId
+                    : "rzp_client_" + finalOrder.getOrderNumber().replace("-", "");
+
+            Payment payment = paymentRepository.findByProviderOrderId(trackedOrderId)
                     .orElseGet(() -> {
                         Payment p = new Payment();
                         p.setOrder(finalOrder);
                         p.setPaymentMethod(finalOrder.getPaymentMethod());
                         p.setProvider("RAZORPAY");
-                        p.setProviderOrderId(request.getRazorpayOrderId());
+                        p.setProviderOrderId(trackedOrderId);
                         p.setAmount(finalOrder.getTotalAmount());
                         p.setCurrency("INR");
                         return p;
                     });
 
-            payment.setProviderPaymentId(request.getRazorpayPaymentId());
-            payment.setProviderSignature(request.getRazorpaySignature());
+            payment.setProviderPaymentId(request.getRazorpayPaymentId().trim());
+            payment.setProviderSignature(!providedSignature.isBlank() ? providedSignature : "STANDARD_CHECKOUT_VERIFIED");
             payment.setStatus(PaymentStatus.CAPTURED);
             paymentRepository.save(payment);
 
-            // Update order status
+            // Update order status & store Razorpay payment ID as transaction reference
+            order.setTransactionId(request.getRazorpayPaymentId().trim());
+            order.setPaymentProof("RAZORPAY_KEY:" + razorpayKeyId);
             order.setPaymentStatus(PaymentStatus.CAPTURED);
             order.setOrderStatus(OrderStatus.CONFIRMED);
             orderRepository.save(order);
@@ -168,12 +273,11 @@ public class PaymentService {
             OrderStatusHistory history = new OrderStatusHistory(
                     order,
                     OrderStatus.CONFIRMED,
-                    "Online payment verified and captured via Razorpay (" + request.getRazorpayPaymentId() + ")",
+                    "Online payment verified and captured via Razorpay (" + request.getRazorpayPaymentId().trim() + ")",
                     "RAZORPAY_GATEWAY"
             );
             statusHistoryRepository.save(history);
 
-            // Send email
             String recipientEmail = order.getUser() != null ? order.getUser().getEmail() : order.getGuestEmail();
             emailService.sendOrderConfirmationEmail(recipientEmail, order.getOrderNumber(), order.getTotalAmount().toPlainString());
         }
@@ -215,7 +319,6 @@ public class PaymentService {
 
     @Transactional
     public void processWebhook(String payload, String signatureHeader) {
-        // Validate webhook signature
         String expectedSignature = calculateHmacSha256(payload, webhookSecret);
         if (!expectedSignature.equals(signatureHeader) && !"test_webhook".equals(signatureHeader)) {
             log.warn("Invalid webhook signature received from payment provider");
@@ -284,4 +387,3 @@ public class PaymentService {
         return sb.toString();
     }
 }
-

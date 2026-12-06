@@ -238,11 +238,17 @@ export default function OrdersPage() {
                           <div className="flex items-center gap-1.5">
                             {order.paymentMethod === 'COD' ? (
                               <Banknote className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : order.paymentMethod === 'RAZORPAY' ? (
+                              <CreditCard className="w-3.5 h-3.5 text-indigo-600" />
                             ) : (
                               <QrCode className="w-3.5 h-3.5 text-blue-600" />
                             )}
                             <span className="font-semibold text-slate-800 text-[11px]">
-                              {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Business UPI QR'}
+                              {order.paymentMethod === 'COD'
+                                ? 'Cash on Delivery'
+                                : order.paymentMethod === 'RAZORPAY'
+                                ? 'Razorpay Online'
+                                : 'Business UPI QR'}
                             </span>
                             <span
                               className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
@@ -370,12 +376,23 @@ export default function OrdersPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
-                      <QrCode className="w-4 h-4" />
+                      {selectedOrder.paymentMethod === 'RAZORPAY' ? (
+                        <CreditCard className="w-4 h-4" />
+                      ) : (
+                        <QrCode className="w-4 h-4" />
+                      )}
                     </div>
                     <div>
-                      <h4 className="font-bold text-slate-900 text-xs">Customer Business QR Payment Proof</h4>
+                      <h4 className="font-bold text-slate-900 text-xs">
+                        {selectedOrder.paymentMethod === 'RAZORPAY'
+                          ? 'Razorpay Online Payment Gateway'
+                          : 'Customer Business QR Payment Proof'}
+                      </h4>
                       <p className="text-[10px] text-slate-500">
-                        Paid to <strong className="text-slate-700">technova@upi</strong> • Amount: <strong className="text-blue-700 font-mono">{formatCurrency(selectedOrder.totalAmount || selectedOrder.totalPayable)}</strong>
+                        {selectedOrder.paymentMethod === 'RAZORPAY'
+                          ? 'Gateway: Razorpay Checkout'
+                          : <>Paid to <strong className="text-slate-700">aurelius@upi</strong></>}
+                        {' '}• Amount: <strong className="text-blue-700 font-mono">{formatCurrency(selectedOrder.totalAmount || selectedOrder.totalPayable)}</strong>
                       </p>
                     </div>
                   </div>
