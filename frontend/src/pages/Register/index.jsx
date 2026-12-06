@@ -58,25 +58,25 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg bg-zinc-900 rounded-3xl p-8 sm:p-10 border border-yellow-400/30 shadow-2xl space-y-6">
+      <div className="w-full max-w-lg bg-white rounded-3xl p-8 sm:p-10 border-2 border-yellow-300 shadow-2xl space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-md">
               <Crown className="w-5 h-5 fill-black text-black" />
             </div>
-            <span className="text-2xl font-serif font-black tracking-wider text-white uppercase">
-              AURELIUS <span className="text-yellow-400 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
+            <span className="text-2xl font-serif font-black tracking-wider text-zinc-950 uppercase">
+              AURELIUS <span className="text-yellow-600 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
             </span>
           </Link>
-          <h2 className="text-xl font-serif font-bold text-white">Create Atelier Account</h2>
-          <p className="text-xs text-zinc-400">
+          <h2 className="text-xl font-serif font-bold text-zinc-950">Create Atelier Account</h2>
+          <p className="text-xs text-zinc-500">
             Join the AURELIUS SARTORIAL circle. Enjoy complimentary alterations &amp; private lookbook previews.
           </p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 font-medium">
+          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
             {error}
           </div>
         )}
@@ -84,7 +84,7 @@ export default function RegisterPage() {
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="text-xs font-bold text-zinc-300 block mb-1.5 uppercase tracking-wider">
+            <label className="text-xs font-bold text-zinc-800 block mb-1.5 uppercase tracking-wider">
               Full Name
             </label>
             <div className="relative">
@@ -94,16 +94,16 @@ export default function RegisterPage() {
                 placeholder="e.g. Palani Kathirvel"
                 className="input-field pl-10"
               />
-              <User className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
             {errors.fullName && (
-              <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.fullName.message}</p>
+              <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.fullName.message}</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-zinc-300 block mb-1.5 uppercase tracking-wider">
+              <label className="text-xs font-bold text-zinc-800 block mb-1.5 uppercase tracking-wider">
                 Email Address
               </label>
               <div className="relative">
@@ -113,15 +113,15 @@ export default function RegisterPage() {
                   placeholder="name@example.com"
                   className="input-field pl-10"
                 />
-                <Mail className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
               {errors.email && (
-                <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.email.message}</p>
+                <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-bold text-zinc-300 block mb-1.5 uppercase tracking-wider">
+              <label className="text-xs font-bold text-zinc-800 block mb-1.5 uppercase tracking-wider">
                 Phone Number
               </label>
               <div className="relative">
@@ -131,17 +131,17 @@ export default function RegisterPage() {
                   placeholder="+91 98765 43210"
                   className="input-field pl-10"
                 />
-                <Phone className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
               {errors.phone && (
-                <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.phone.message}</p>
+                <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.phone.message}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-zinc-300 block mb-1.5 uppercase tracking-wider">
+              <label className="text-xs font-bold text-zinc-800 block mb-1.5 uppercase tracking-wider">
                 Password
               </label>
               <div className="relative">
@@ -151,22 +151,22 @@ export default function RegisterPage() {
                   placeholder="Min 6 characters"
                   className="input-field pl-10 pr-9"
                 />
-                <Lock className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="p-1 text-zinc-400 hover:text-yellow-400 absolute right-2.5 top-1/2 -translate-y-1/2"
+                  className="p-1 text-zinc-400 hover:text-zinc-900 absolute right-2.5 top-1/2 -translate-y-1/2"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.password.message}</p>
+                <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.password.message}</p>
               )}
             </div>
 
             <div>
-              <label className="text-xs font-bold text-zinc-300 block mb-1.5 uppercase tracking-wider">
+              <label className="text-xs font-bold text-zinc-800 block mb-1.5 uppercase tracking-wider">
                 Confirm Password
               </label>
               <div className="relative">
@@ -176,10 +176,10 @@ export default function RegisterPage() {
                   placeholder="Repeat password"
                   className="input-field pl-10"
                 />
-                <Lock className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </div>
               {errors.confirmPassword && (
-                <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.confirmPassword.message}</p>
+                <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.confirmPassword.message}</p>
               )}
             </div>
           </div>
@@ -190,40 +190,40 @@ export default function RegisterPage() {
               <input
                 type="checkbox"
                 {...register('terms')}
-                className="w-4 h-4 mt-0.5 rounded accent-yellow-400 border-zinc-700"
+                className="w-4 h-4 mt-0.5 rounded accent-yellow-500 border-zinc-300"
               />
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-zinc-600">
                 I agree to the{' '}
-                <Link to="/terms" className="text-yellow-400 font-semibold hover:underline">
+                <Link to="/terms" className="text-yellow-700 font-semibold hover:underline">
                   Terms of Service
                 </Link>{' '}
                 and{' '}
-                <Link to="/privacy-policy" className="text-yellow-400 font-semibold hover:underline">
+                <Link to="/privacy-policy" className="text-yellow-700 font-semibold hover:underline">
                   Privacy Policy
                 </Link>
                 .
               </span>
             </label>
             {errors.terms && (
-              <p className="text-[11px] text-rose-400 font-medium mt-1">{errors.terms.message}</p>
+              <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.terms.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full btn-primary py-3 text-sm font-black shadow-lg mt-2"
+            className="w-full py-3 rounded-xl text-sm font-black text-yellow-400 bg-zinc-950 hover:bg-zinc-800 shadow-lg mt-2 transition-all"
           >
             {isLoading ? 'Creating Account...' : 'Complete Registration'}
           </button>
         </form>
 
-        <p className="text-center text-xs text-zinc-400">
+        <p className="text-center text-xs text-zinc-600">
           Already have an account?{' '}
           <Link
             to="/login"
             state={{ from: location.state?.from }}
-            className="font-bold text-yellow-400 hover:underline"
+            className="font-bold text-yellow-700 hover:underline"
           >
             Sign In here
           </Link>

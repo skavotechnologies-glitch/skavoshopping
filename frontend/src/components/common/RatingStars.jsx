@@ -10,32 +10,32 @@ export default function RatingStars({ rating = 0, reviewCount = null, size = 'sm
   const sizeClass = size === 'xs' ? 'w-3 h-3' : size === 'md' ? 'w-4 h-4' : size === 'lg' ? 'w-5 h-5' : 'w-3.5 h-3.5';
 
   return (
-    <div className="flex items-center gap-1.5 text-yellow-400">
+    <div className="flex items-center gap-1.5 text-yellow-500">
       <div className="flex items-center" aria-label={`Rating: ${numericRating} out of 5 stars`}>
         {[...Array(fullStars)].map((_, i) => (
-          <Star key={`full-${i}`} className={`${sizeClass} fill-yellow-400 text-yellow-400`} />
+          <Star key={`full-${i}`} className={`${sizeClass} fill-yellow-400 text-yellow-500`} />
         ))}
         {hasHalf && (
           <div className="relative">
-            <Star className={`${sizeClass} text-zinc-700 fill-zinc-800`} />
+            <Star className={`${sizeClass} text-zinc-300 fill-zinc-200`} />
             <div className="absolute inset-0 overflow-hidden w-[50%]">
-              <Star className={`${sizeClass} fill-yellow-400 text-yellow-400`} />
+              <Star className={`${sizeClass} fill-yellow-400 text-yellow-500`} />
             </div>
           </div>
         )}
         {[...Array(emptyStars)].map((_, i) => (
-          <Star key={`empty-${i}`} className={`${sizeClass} text-zinc-700 fill-zinc-800`} />
+          <Star key={`empty-${i}`} className={`${sizeClass} text-zinc-300 fill-zinc-200`} />
         ))}
       </div>
 
       {showValue && (
-        <span className="text-xs font-bold text-zinc-100 ml-0.5">
+        <span className="text-xs font-bold text-zinc-900 ml-0.5">
           {numericRating.toFixed(1)}
         </span>
       )}
 
       {reviewCount !== null && (
-        <span className="text-xs text-zinc-400 font-normal">
+        <span className="text-xs text-zinc-500 font-normal">
           ({reviewCount})
         </span>
       )}

@@ -37,7 +37,7 @@ export default function WhyChooseUsSection() {
             Engineered for the Sartorial Connoisseur
           </h2>
           <p className="text-sm text-zinc-400 mt-2">
-            Where classical European tailoring meets bold contemporary Yellow &amp; Black elegance.
+            Where classical European tailoring meets crisp Yellow, White &amp; Black elegance.
           </p>
         </div>
 

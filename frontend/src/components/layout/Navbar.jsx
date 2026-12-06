@@ -100,23 +100,23 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-40 w-full transition-all duration-300 ${
         isScrolled
-          ? 'bg-black/95 backdrop-blur-md shadow-xl shadow-black/60 border-b border-yellow-400/25'
-          : 'bg-[#09090B] border-b border-zinc-800'
+          ? 'bg-white/95 backdrop-blur-md shadow-md shadow-yellow-500/10 border-b border-yellow-300/70'
+          : 'bg-white border-b border-yellow-200'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-4">
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-lg shadow-yellow-400/25 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-md shadow-yellow-400/30 group-hover:scale-105 transition-transform border border-yellow-500/40">
               <Crown className="w-5 h-5 fill-black text-black" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-serif font-black tracking-wider text-white group-hover:text-yellow-400 transition-colors uppercase">
-                AURELIUS <span className="text-yellow-400 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
+              <span className="text-xl font-serif font-black tracking-wider text-zinc-950 group-hover:text-yellow-600 transition-colors uppercase">
+                AURELIUS <span className="text-yellow-600 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
               </span>
-              <span className="text-[9px] tracking-widest font-semibold text-zinc-400 uppercase -mt-0.5 hidden sm:block">
-                Bespoke Menswear • Yellow &amp; Black Edition
+              <span className="text-[9px] tracking-widest font-semibold text-zinc-500 uppercase -mt-0.5 hidden sm:block">
+                Bespoke Menswear Atelier
               </span>
             </div>
           </Link>
@@ -127,10 +127,10 @@ export default function Navbar() {
               <Link
                 key={link.label}
                 to={link.path}
-                className={`text-sm tracking-wide font-semibold transition-colors hover:text-yellow-400 ${
+                className={`text-sm tracking-wide font-semibold transition-colors hover:text-yellow-600 ${
                   location.pathname === link.path && !location.search
-                    ? 'text-yellow-400'
-                    : 'text-zinc-300'
+                    ? 'text-yellow-600'
+                    : 'text-zinc-700'
                 }`}
               >
                 {link.label}
@@ -141,12 +141,12 @@ export default function Navbar() {
             <div className="relative" ref={categoriesDropdownRef}>
               <button
                 onClick={() => setCategoriesDropdownOpen(!categoriesDropdownOpen)}
-                className="flex items-center gap-1 text-sm tracking-wide font-semibold text-zinc-300 hover:text-yellow-400 transition-colors py-2"
+                className="flex items-center gap-1 text-sm tracking-wide font-semibold text-zinc-700 hover:text-yellow-600 transition-colors py-2"
               >
                 <span>Collections</span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
-                    categoriesDropdownOpen ? 'rotate-180 text-yellow-400' : ''
+                    categoriesDropdownOpen ? 'rotate-180 text-yellow-600' : ''
                   }`}
                 />
               </button>
@@ -158,10 +158,10 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-0 mt-2 w-72 bg-zinc-950 rounded-2xl shadow-2xl border border-yellow-400/25 py-3 z-50 grid grid-cols-1 gap-1"
+                    className="absolute top-full left-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-yellow-200 py-3 z-50 grid grid-cols-1 gap-1"
                   >
-                    <div className="px-4 py-2 border-b border-zinc-800">
-                      <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider">
+                    <div className="px-4 py-2 border-b border-yellow-100 bg-yellow-50/60">
+                      <p className="text-xs font-bold text-yellow-800 uppercase tracking-wider">
                         Sartorial Collections
                       </p>
                     </div>
@@ -171,10 +171,10 @@ export default function Navbar() {
                           key={cat.id}
                           to={`/shop?category=${cat.slug}`}
                           onClick={() => setCategoriesDropdownOpen(false)}
-                          className="flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-200 hover:bg-zinc-900 hover:text-yellow-400 transition-colors"
+                          className="flex items-center justify-between px-3 py-2 rounded-xl text-sm text-zinc-800 hover:bg-yellow-50 hover:text-yellow-800 transition-colors"
                         >
                           <span className="font-medium">{cat.name}</span>
-                          <span className="text-xs bg-zinc-800 text-yellow-400 px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-xs bg-yellow-400 text-black px-2 py-0.5 rounded-full font-bold">
                             {cat.productCount || 8}+
                           </span>
                         </Link>
@@ -194,14 +194,14 @@ export default function Navbar() {
                 placeholder="Search blazers, linen shirts, trousers..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder:text-zinc-500 focus:bg-zinc-950 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 focus:outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-yellow-50/60 border border-yellow-200 text-sm text-zinc-900 placeholder:text-zinc-500 focus:bg-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-400/25 focus:outline-none transition-all"
               />
-              <Search className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-yellow-400 text-xs"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs"
                 >
                   Clear
                 </button>
@@ -213,7 +213,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2.5 rounded-xl text-zinc-300 hover:text-yellow-400 hover:bg-zinc-900 md:hidden transition-colors"
+              className="p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 md:hidden transition-colors"
               aria-label="Open search dialog"
             >
               <Search className="w-5 h-5" />
@@ -221,7 +221,7 @@ export default function Navbar() {
 
             <Link
               to="/wishlist"
-              className="relative p-2.5 rounded-xl text-zinc-300 hover:text-yellow-400 hover:bg-zinc-900 transition-colors"
+              className="relative p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
               aria-label="View saved wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -234,7 +234,7 @@ export default function Navbar() {
 
             <Link
               to="/cart"
-              className="relative p-2.5 rounded-xl text-zinc-300 hover:text-yellow-400 hover:bg-zinc-900 transition-colors"
+              className="relative p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 transition-colors"
               aria-label="View shopping bag"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -250,7 +250,7 @@ export default function Navbar() {
               {isAuthenticated ? (
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-yellow-400/40 transition-colors text-white text-sm font-medium"
+                  className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-xl bg-yellow-50 hover:bg-yellow-100 border border-yellow-300 transition-colors text-zinc-900 text-sm font-semibold"
                 >
                   <div className="w-7 h-7 rounded-lg bg-yellow-400 text-black flex items-center justify-center font-black text-xs">
                     {user?.fullName?.charAt(0) || 'U'}
@@ -258,12 +258,12 @@ export default function Navbar() {
                   <span className="hidden sm:inline-block max-w-[100px] truncate">
                     {user?.fullName?.split(' ')[0]}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-yellow-400 hidden sm:block" />
+                  <ChevronDown className="w-3.5 h-3.5 text-yellow-700 hidden sm:block" />
                 </button>
               ) : (
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yellow-400 text-black hover:bg-yellow-300 text-sm font-bold shadow-md shadow-yellow-400/20 transition-all active:scale-95"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-yellow-400 text-black hover:bg-yellow-300 text-sm font-bold shadow-md shadow-yellow-400/25 transition-all active:scale-95"
                 >
                   <User className="w-4 h-4" />
                   <span className="hidden sm:inline">Sign In</span>
@@ -277,49 +277,49 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-64 bg-zinc-950 rounded-2xl shadow-2xl border border-yellow-400/25 py-2 z-50 overflow-hidden"
+                    className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-yellow-200 py-2 z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 border-b border-zinc-800 bg-zinc-900/70">
-                      <p className="text-sm font-bold text-white truncate">{user?.fullName}</p>
-                      <p className="text-xs text-zinc-400 truncate">{user?.email}</p>
+                    <div className="px-4 py-3 border-b border-yellow-100 bg-yellow-50/70">
+                      <p className="text-sm font-bold text-zinc-900 truncate">{user?.fullName}</p>
+                      <p className="text-xs text-zinc-500 truncate">{user?.email}</p>
                     </div>
 
                     <div className="p-1">
                       <Link
                         to="/profile"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-200 hover:bg-zinc-900 hover:text-yellow-400 transition-colors"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-yellow-50 hover:text-zinc-950 transition-colors"
                       >
-                        <User className="w-4 h-4 text-yellow-400" />
+                        <User className="w-4 h-4 text-yellow-600" />
                         <span>My Profile</span>
                       </Link>
                       <Link
                         to="/orders"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-200 hover:bg-zinc-900 hover:text-yellow-400 transition-colors"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-yellow-50 hover:text-zinc-950 transition-colors"
                       >
-                        <Package className="w-4 h-4 text-yellow-400" />
+                        <Package className="w-4 h-4 text-yellow-600" />
                         <span>My Orders</span>
                       </Link>
                       <Link
                         to="/profile#addresses"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-200 hover:bg-zinc-900 hover:text-yellow-400 transition-colors"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-zinc-700 hover:bg-yellow-50 hover:text-zinc-950 transition-colors"
                       >
-                        <MapPin className="w-4 h-4 text-yellow-400" />
+                        <MapPin className="w-4 h-4 text-yellow-600" />
                         <span>Saved Addresses</span>
                       </Link>
                     </div>
 
-                    <div className="border-t border-zinc-800 p-1">
+                    <div className="border-t border-yellow-100 p-1">
                       <button
                         onClick={() => {
                           setUserDropdownOpen(false);
                           logout();
                         }}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-rose-600 hover:bg-rose-50 transition-colors"
                       >
-                        <LogOut className="w-4 h-4 text-rose-400" />
+                        <LogOut className="w-4 h-4 text-rose-500" />
                         <span>Sign Out</span>
                       </button>
                     </div>
@@ -330,7 +330,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl text-zinc-300 hover:text-yellow-400 hover:bg-zinc-900 lg:hidden transition-colors"
+              className="p-2.5 rounded-xl text-zinc-700 hover:text-yellow-700 hover:bg-yellow-50 lg:hidden transition-colors"
               aria-label="Toggle navigation drawer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -338,7 +338,6 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Search Dropdown Bar */}
         <AnimatePresence>
           {searchOpen && (
             <motion.div
@@ -353,33 +352,32 @@ export default function Navbar() {
                   placeholder="Search blazers, shirts, boots..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white focus:border-yellow-400 focus:outline-none"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-yellow-50/70 border border-yellow-200 text-sm text-zinc-900 focus:bg-white focus:border-yellow-500 focus:outline-none"
                   autoFocus
                 />
-                <Search className="w-4 h-4 text-yellow-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-yellow-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               </form>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
 
-      {/* Mobile Drawer Navigation */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-zinc-950 border-b border-zinc-800 overflow-hidden shadow-2xl"
+            className="lg:hidden bg-white border-b border-yellow-200 overflow-hidden shadow-2xl"
           >
             <div className="px-4 py-6 space-y-5 max-h-[80vh] overflow-y-auto">
-              <div className="space-y-1 border-b border-zinc-800 pb-4">
+              <div className="space-y-1 border-b border-yellow-100 pb-4">
                 {navLinks.map((link) => (
                   <Link
                     key={link.label}
                     to={link.path}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2.5 rounded-xl text-base font-medium text-zinc-200 hover:bg-zinc-900 hover:text-yellow-400 transition-colors"
+                    className="block px-3 py-2.5 rounded-xl text-base font-medium text-zinc-800 hover:bg-yellow-50 hover:text-yellow-800 transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -387,7 +385,7 @@ export default function Navbar() {
               </div>
 
               <div>
-                <p className="px-3 text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2">
+                <p className="px-3 text-xs font-bold text-yellow-700 uppercase tracking-wider mb-2">
                   Sartorial Collections
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -396,7 +394,7 @@ export default function Navbar() {
                       key={cat.id}
                       to={`/shop?category=${cat.slug}`}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="px-3 py-2 rounded-xl text-sm font-medium text-zinc-300 bg-zinc-900 hover:bg-zinc-800 hover:text-yellow-400 transition-colors"
+                      className="px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 bg-yellow-50/60 hover:bg-yellow-100 hover:text-zinc-950 transition-colors"
                     >
                       {cat.name}
                     </Link>
@@ -405,11 +403,11 @@ export default function Navbar() {
               </div>
 
               {!isAuthenticated && (
-                <div className="border-t border-zinc-800 pt-4 flex gap-3">
+                <div className="border-t border-yellow-100 pt-4 flex gap-3">
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center py-2.5 rounded-xl font-semibold text-yellow-400 bg-zinc-900 border border-yellow-400/30 hover:bg-zinc-800 text-sm"
+                    className="flex-1 text-center py-2.5 rounded-xl font-semibold text-zinc-900 bg-white border border-zinc-300 hover:bg-yellow-50 text-sm"
                   >
                     Login
                   </Link>

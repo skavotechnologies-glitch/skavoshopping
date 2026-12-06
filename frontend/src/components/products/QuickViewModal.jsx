@@ -42,16 +42,16 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-zinc-900 rounded-3xl shadow-2xl border border-yellow-400/30 overflow-hidden my-8"
+          className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border-2 border-yellow-300 overflow-hidden my-8"
         >
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black text-zinc-300 hover:text-yellow-400 border border-zinc-700 transition-colors"
+            className="absolute top-4 right-4 z-20 p-2 rounded-full bg-zinc-950 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-colors shadow"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -59,8 +59,8 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2">
             {/* Gallery Section */}
-            <div className="p-6 md:p-8 bg-zinc-950 flex flex-col justify-between">
-              <div className="aspect-[3/4] rounded-2xl bg-zinc-900 overflow-hidden flex items-center justify-center border border-zinc-800">
+            <div className="p-6 md:p-8 bg-yellow-50/70 flex flex-col justify-between">
+              <div className="aspect-[3/4] rounded-2xl bg-white overflow-hidden flex items-center justify-center border border-yellow-200 shadow-sm">
                 <img
                   src={selectedImage}
                   alt={product.name || product.title}
@@ -76,10 +76,10 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                       <button
                         key={idx}
                         onClick={() => setSelectedImage(imgUrl)}
-                        className={`w-16 h-16 rounded-xl bg-zinc-900 overflow-hidden border-2 transition-all shrink-0 ${
+                        className={`w-16 h-16 rounded-xl bg-white overflow-hidden border-2 transition-all shrink-0 ${
                           selectedImage === imgUrl
-                            ? 'border-yellow-400 shadow-sm'
-                            : 'border-zinc-800 hover:border-zinc-600'
+                            ? 'border-zinc-950 shadow-sm'
+                            : 'border-yellow-200 hover:border-yellow-400'
                         }`}
                       >
                         <img src={imgUrl} alt="" className="w-full h-full object-cover object-top" />
@@ -91,10 +91,10 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
             </div>
 
             {/* Info Section */}
-            <div className="p-6 md:p-8 flex flex-col justify-between space-y-6">
+            <div className="p-6 md:p-8 flex flex-col justify-between space-y-6 bg-white">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-black bg-yellow-400 px-2.5 py-1 rounded-full">
+                  <span className="text-xs font-black uppercase tracking-wider text-yellow-400 bg-zinc-950 px-2.5 py-1 rounded-full">
                     {product.brand?.name || 'AURELIUS'}
                   </span>
                   <span className="text-xs text-zinc-400 font-mono">
@@ -102,25 +102,25 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                   </span>
                 </div>
 
-                <h3 className="text-xl font-serif font-bold text-white leading-snug">
+                <h3 className="text-xl font-serif font-bold text-zinc-950 leading-snug">
                   {product.name || product.title}
                 </h3>
 
                 <div className="mt-2 flex items-center gap-3">
                   <RatingStars rating={product.averageRating || product.rating || 4.8} reviewCount={product.totalReviews || product.reviewCount} showValue />
-                  <span className="text-xs text-zinc-700">|</span>
-                  <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                  <span className="text-xs text-zinc-300">|</span>
+                  <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
                     <Check className="w-3.5 h-3.5" /> {(product.stockQuantity > 0 || product.inStock) ? 'In Stock & Ready to Ship' : 'Low Stock Alert'}
                   </span>
                 </div>
 
                 <div className="mt-4 flex items-baseline gap-3">
-                  <span className="text-2xl font-black text-yellow-400">
+                  <span className="text-2xl font-black text-zinc-950">
                     {formatCurrency(currentPrice)}
                   </span>
                   {product.originalPrice > currentPrice && (
                     <>
-                      <span className="text-sm text-zinc-500 line-through">
+                      <span className="text-sm text-zinc-400 line-through">
                         {formatCurrency(product.originalPrice)}
                       </span>
                       <span className="text-xs font-black text-black bg-yellow-400 px-2 py-0.5 rounded-md">
@@ -130,13 +130,13 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                   )}
                 </div>
 
-                <p className="mt-3 text-sm text-zinc-400 line-clamp-3">
+                <p className="mt-3 text-sm text-zinc-600 line-clamp-3">
                   {product.shortDescription || product.description}
                 </p>
 
                 {product.variants && product.variants.length > 0 && (
                   <div className="mt-5 space-y-2">
-                    <label className="text-xs font-bold text-white uppercase tracking-wider">
+                    <label className="text-xs font-bold text-zinc-900 uppercase tracking-wider">
                       Select Size &amp; Fit:
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -148,8 +148,8 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                             onClick={() => setSelectedVariant(v)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                               selectedVariant?.id === v.id
-                                ? 'border-yellow-400 bg-yellow-400 text-black shadow-sm'
-                                : 'border-zinc-700 text-zinc-300 bg-zinc-950 hover:border-yellow-400/50'
+                                ? 'border-zinc-950 bg-zinc-950 text-yellow-400 shadow-sm'
+                                : 'border-zinc-200 text-zinc-700 bg-yellow-50/40 hover:border-yellow-400'
                             }`}
                           >
                             {variantLabel}
@@ -161,21 +161,21 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                 )}
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-zinc-800">
+              <div className="space-y-3 pt-4 border-t border-yellow-100">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center border border-zinc-700 rounded-xl bg-zinc-950 p-1">
+                  <div className="flex items-center border border-zinc-300 rounded-xl bg-yellow-50/50 p-1">
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-zinc-300 hover:bg-zinc-800"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-zinc-700 hover:bg-white"
                     >
                       -
                     </button>
-                    <span className="w-8 text-center text-sm font-semibold text-white">
+                    <span className="w-8 text-center text-sm font-semibold text-zinc-950">
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity(quantity + 1)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-zinc-300 hover:bg-zinc-800"
+                      className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-zinc-700 hover:bg-white"
                     >
                       +
                     </button>
@@ -194,11 +194,11 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                     onClick={() => toggleWishlist(product, isAuthenticated)}
                     className={`p-3 rounded-xl border transition-colors ${
                       isFavorited
-                        ? 'border-rose-500 bg-rose-500/15 text-rose-400'
-                        : 'border-zinc-700 text-zinc-300 hover:border-yellow-400'
+                        ? 'border-rose-300 bg-rose-50 text-rose-500'
+                        : 'border-zinc-300 text-zinc-600 hover:border-yellow-400'
                     }`}
                   >
-                    <Heart className={`w-5 h-5 ${isFavorited ? 'fill-rose-400' : ''}`} />
+                    <Heart className={`w-5 h-5 ${isFavorited ? 'fill-rose-500' : ''}`} />
                   </button>
                 </div>
 
@@ -209,7 +209,7 @@ export default function QuickViewModal({ product, isOpen, onClose }) {
                   <Link
                     to={`/product/${product.slug || product.id}`}
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-700 text-xs font-semibold text-zinc-200 hover:border-yellow-400 hover:text-yellow-400"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-zinc-950 text-yellow-400 hover:bg-zinc-800 text-xs font-bold"
                   >
                     <span>Reviews &amp; Details</span>
                     <ExternalLink className="w-3.5 h-3.5" />

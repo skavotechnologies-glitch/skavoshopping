@@ -4,59 +4,59 @@
 
 @layer base {
   body {
-    @apply bg-[#09090B] text-zinc-100 antialiased font-sans selection:bg-yellow-400 selection:text-black;
+    @apply bg-[#FFFEF7] text-zinc-900 antialiased font-sans selection:bg-yellow-400 selection:text-black;
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight text-white;
+    @apply tracking-tight text-zinc-950;
   }
 }
 
 @layer components {
   .glass {
-    background: rgba(17, 17, 20, 0.88);
+    background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.35);
   }
 
   .glass-dark {
-    background: rgba(9, 9, 11, 0.92);
+    background: rgba(254, 252, 232, 0.92);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(250, 204, 21, 0.2);
+    border: 1px solid rgba(250, 204, 21, 0.4);
   }
 
   .glass-card {
-    background: rgba(20, 20, 24, 0.96);
+    background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(63, 63, 70, 0.8);
-    box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(228, 228, 231, 0.9);
+    box-shadow: 0 8px 30px -4px rgba(234, 179, 8, 0.08);
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-yellow-400 hover:bg-yellow-300 active:scale-[0.98] transition-all shadow-lg shadow-yellow-400/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-yellow-400 hover:bg-yellow-300 active:scale-[0.98] transition-all shadow-md shadow-yellow-400/30 border border-yellow-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
   }
 
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-gradient-to-r from-yellow-400 via-yellow-300 to-amber-400 hover:from-yellow-300 hover:to-yellow-400 active:scale-[0.98] transition-all shadow-lg shadow-yellow-400/25 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-gradient-to-r from-yellow-400 via-yellow-300 to-amber-400 hover:from-yellow-300 hover:to-yellow-400 active:scale-[0.98] transition-all shadow-md shadow-yellow-400/30 disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-yellow-400 bg-zinc-900 hover:bg-zinc-800 border border-yellow-400/35 hover:border-yellow-400 shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-zinc-900 bg-white hover:bg-yellow-50 border border-zinc-300 hover:border-yellow-400 shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-gradient-to-r from-yellow-400 to-amber-400 hover:from-yellow-300 hover:to-yellow-400 active:scale-[0.98] transition-all shadow-lg shadow-yellow-400/25 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-gradient-to-r from-yellow-400 to-amber-400 hover:from-yellow-300 hover:to-yellow-400 active:scale-[0.98] transition-all shadow-md shadow-yellow-400/30 disabled:opacity-50;
   }
 
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-yellow-400 bg-black hover:bg-zinc-900 border border-yellow-400/40 active:scale-[0.98] transition-all shadow-md disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-black bg-yellow-400 hover:bg-yellow-300 active:scale-[0.98] transition-all shadow-md disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-yellow-400/30 focus:border-yellow-400 transition-all text-sm;
+    @apply w-full px-4 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/40 focus:border-yellow-500 transition-all text-sm;
   }
 
   .badge {
@@ -70,12 +70,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #fefce8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: #fde047;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #facc15;
+  background: #eab308;
 }

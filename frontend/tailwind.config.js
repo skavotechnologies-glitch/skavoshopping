@@ -7,11 +7,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#09090B',
-        surface: '#141418',
+        background: '#FFFEF7',
+        surface: '#FFFFFF',
         stone: {
-          50: '#FAFAFA',
-          100: '#F4F4F5',
+          50: '#FFFDF5',
+          100: '#FEF9C3',
           200: '#E4E4E7',
           300: '#D4D4D8',
           400: '#A1A1AA',
@@ -48,10 +48,10 @@ export default {
           900: '#713F12',
         },
         dark: {
-          DEFAULT: '#09090B',
-          800: '#18181B',
-          900: '#111114',
-          950: '#050507',
+          DEFAULT: '#18181B',
+          800: '#27272A',
+          900: '#18181B',
+          950: '#09090B',
         },
         accent: {
           DEFAULT: '#FACC15',
@@ -70,10 +70,10 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.45)',
-        'premium': '0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(250, 204, 21, 0.15)',
-        'glow': '0 0 28px -4px rgba(250, 204, 21, 0.35)',
-        'luxury': '0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(250, 204, 21, 0.15)',
+        'glass': '0 8px 32px 0 rgba(234, 179, 8, 0.08)',
+        'premium': '0 20px 40px -15px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(250, 204, 21, 0.25)',
+        'glow': '0 0 28px -4px rgba(250, 204, 21, 0.45)',
+        'luxury': '0 10px 30px -5px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(250, 204, 21, 0.25)',
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
