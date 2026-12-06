@@ -106,6 +106,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/brands/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/banners/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/reviews/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/reviews").permitAll()
                 // Public coupons validation & cart coupon application
                 .requestMatchers("/api/v1/coupons/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/cart/apply-coupon").permitAll()

@@ -14,6 +14,7 @@ import java.util.List;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findByProductIdAndStatusOrderByCreatedAtDesc(Long productId, ReviewStatus status);
+    List<Review> findTop12ByStatusOrderByCreatedAtDesc(ReviewStatus status);
     Page<Review> findByProductIdAndStatusOrderByCreatedAtDesc(Long productId, ReviewStatus status, Pageable pageable);
     Page<Review> findAllByOrderByCreatedAtDesc(Pageable pageable);
     Page<Review> findByStatusOrderByCreatedAtDesc(ReviewStatus status, Pageable pageable);

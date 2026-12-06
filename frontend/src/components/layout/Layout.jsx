@@ -7,7 +7,7 @@ import ToastContainer from '../common/ToastContainer';
 
 export default function Layout() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
+    <div className="min-h-screen flex flex-col bg-[#09090B] text-zinc-100">
       <AnnouncementBar />
       <Navbar />
       <main className="flex-1 flex flex-col">
@@ -18,4 +18,3 @@ export default function Layout() {
     </div>
   );
 }
-

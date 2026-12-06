@@ -20,6 +20,8 @@ public class CreateReviewRequest {
     @NotBlank(message = "Review comment is required")
     private String comment;
 
+    private String reviewerName;
+
     public CreateReviewRequest() {}
 
     public Long getProductId() {
@@ -52,6 +54,20 @@ public class CreateReviewRequest {
 
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public String getReviewerName() {
+        return reviewerName;
+    }
+
+    public void setReviewerName(String reviewerName) {
+        this.reviewerName = reviewerName;
+    }
+
+    public void setUserName(String userName) {
+        if (this.reviewerName == null || this.reviewerName.isBlank()) {
+            this.reviewerName = userName;
+        }
     }
 }
 

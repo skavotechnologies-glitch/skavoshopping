@@ -142,72 +142,72 @@ export default function OrderDetailsPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
         <div className="flex items-center gap-3">
           <Link
             to="/orders"
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-xl text-zinc-400 hover:text-yellow-400 hover:bg-zinc-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900">
-                Order #{order.orderNumber || order.id}
+              <h1 className="text-xl sm:text-2xl font-serif font-black text-white">
+                Order <span className="text-yellow-400">#{order.orderNumber || order.id}</span>
               </h1>
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                isDelivered ? 'bg-emerald-100 text-emerald-800' : isShipped ? 'bg-cyan-100 text-cyan-800' : isPaymentConfirmed ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
+                isDelivered ? 'bg-emerald-500/20 text-emerald-400' : isShipped ? 'bg-cyan-500/20 text-cyan-400' : isPaymentConfirmed ? 'bg-yellow-400 text-black' : 'bg-zinc-800 text-yellow-400'
               }`}>
                 {order.orderStatus || 'PENDING'}
               </span>
             </div>
-            <p className="text-xs text-slate-500">Placed on {formatDate(order.createdAt, true)}</p>
+            <p className="text-xs text-zinc-400">Placed on {formatDate(order.createdAt, true)}</p>
           </div>
         </div>
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-semibold text-yellow-400 hover:bg-zinc-800 self-start sm:self-auto"
         >
-          <Printer className="w-4 h-4 text-slate-500" />
+          <Printer className="w-4 h-4" />
           <span>Print Tax Invoice</span>
         </button>
       </div>
 
       {/* Live Order Lifecycle & Delivery Timeline */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+      <div className="bg-zinc-900 rounded-3xl p-6 sm:p-8 border border-zinc-800 shadow-lg space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-yellow-400 text-black flex items-center justify-center">
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-slate-900 text-base">Order Fulfillment & Delivery Status</h2>
-              <p className="text-xs text-slate-400">
-                Carrier: {order.carrier || 'TECHNOVA Express'} • Tracking: <strong className="text-slate-700 font-mono">{order.trackingNumber || 'Pending dispatch'}</strong>
+              <h2 className="font-bold text-white text-base">Order Fulfillment &amp; Delivery Status</h2>
+              <p className="text-xs text-zinc-400">
+                Carrier: {order.carrier || 'AURELIUS Express'} • Tracking: <strong className="text-yellow-400 font-mono">{order.trackingNumber || 'Pending dispatch'}</strong>
               </p>
             </div>
           </div>
         </div>
 
         {/* Timeline Steps */}
-        <div className="relative pl-6 sm:pl-8 space-y-6 before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+        <div className="relative pl-6 sm:pl-8 space-y-6 before:absolute before:left-3 sm:before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-800">
           {steps.map((step, idx) => (
             <div key={idx} className="relative flex items-start gap-4">
               <div
-                className={`absolute -left-6 sm:-left-8 mt-1 w-6 h-6 rounded-full flex items-center justify-center text-white ${
-                  step.completed ? 'bg-blue-600 ring-4 ring-blue-100' : 'bg-slate-300'
+                className={`absolute -left-6 sm:-left-8 mt-1 w-6 h-6 rounded-full flex items-center justify-center ${
+                  step.completed ? 'bg-yellow-400 text-black ring-4 ring-yellow-400/20' : 'bg-zinc-800 text-zinc-500'
                 }`}
               >
                 {step.completed ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
               </div>
 
               <div>
-                <p className={`text-xs font-bold ${step.completed ? 'text-slate-900' : 'text-slate-400'}`}>
+                <p className={`text-xs font-bold ${step.completed ? 'text-white' : 'text-zinc-500'}`}>
                   {step.title}
                 </p>
-                <p className="text-[11px] text-slate-500 leading-tight mt-0.5">{step.desc}</p>
-                <span className="text-[10px] text-slate-400 font-mono mt-1 block">{step.time}</span>
+                <p className="text-[11px] text-zinc-400 leading-tight mt-0.5">{step.desc}</p>
+                <span className="text-[10px] text-yellow-400/80 font-mono mt-1 block">{step.time}</span>
               </div>
             </div>
           ))}
@@ -215,67 +215,67 @@ export default function OrderDetailsPage() {
       </div>
 
       {/* Items & Invoice Breakdown */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
-        <h3 className="font-bold text-slate-900 text-base">Purchased Products</h3>
+      <div className="bg-zinc-900 rounded-3xl p-6 sm:p-8 border border-zinc-800 shadow-lg space-y-6">
+        <h3 className="font-bold text-white text-base">Purchased Products</h3>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-zinc-800">
           {order.items?.map((it) => (
             <div key={it.id} className="py-4 flex items-center justify-between text-xs gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src={it.product?.primaryImage || it.product?.thumbnail || (typeof it.product?.images?.[0] === 'string' ? it.product?.images[0] : it.product?.images?.[0]?.imageUrl)}
+                  src={it.product?.primaryImage || it.product?.thumbnail || (typeof it.product?.images?.[0] === 'string' ? it.product?.images[0] : it.product?.images?.[0]?.imageUrl) || it.productImageUrl}
                   alt=""
-                  className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1 border border-slate-100 shrink-0"
+                  className="w-14 h-16 object-cover rounded-xl bg-zinc-950 border border-zinc-800 shrink-0"
                 />
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm line-clamp-1">{it.product?.name || it.product?.title || it.productName}</h4>
-                  <p className="text-slate-400">Unit Price: {formatCurrency(it.unitPrice)} • Qty: {it.quantity}</p>
+                  <h4 className="font-bold text-white text-sm line-clamp-1">{it.product?.name || it.product?.title || it.productName}</h4>
+                  <p className="text-zinc-400">Unit Price: {formatCurrency(it.unitPrice)} • Qty: {it.quantity}</p>
                 </div>
               </div>
-              <span className="font-bold text-slate-900 text-sm">{formatCurrency(it.totalPrice)}</span>
+              <span className="font-bold text-yellow-400 text-sm">{formatCurrency(it.totalPrice)}</span>
             </div>
           ))}
         </div>
 
         {/* Totals */}
-        <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
-          <div className="flex justify-between text-slate-600">
+        <div className="pt-4 border-t border-zinc-800 space-y-2 text-xs">
+          <div className="flex justify-between text-zinc-400">
             <span>Subtotal</span>
-            <span>{formatCurrency(order.subtotal || order.totalPayable)}</span>
+            <span className="text-white">{formatCurrency(order.subtotal || order.totalPayable || order.totalAmount)}</span>
           </div>
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-zinc-400">
             <span>Express Shipping</span>
-            <span>{order.shippingFee === 0 || !order.shippingFee ? 'FREE' : formatCurrency(order.shippingFee)}</span>
+            <span className="text-yellow-400 font-bold">{order.shippingFee === 0 || !order.shippingFee ? 'FREE' : formatCurrency(order.shippingFee)}</span>
           </div>
-          <div className="pt-3 border-t border-slate-200 flex justify-between font-black text-slate-900 text-base">
+          <div className="pt-3 border-t border-zinc-800 flex justify-between font-black text-white text-base">
             <span>{isCod ? 'Cash Due upon Delivery' : 'Total Payable'}</span>
-            <span className="text-blue-600">{formatCurrency(order.totalPayable ?? order.totalAmount)}</span>
+            <span className="text-yellow-400">{formatCurrency(order.totalPayable ?? order.totalAmount)}</span>
           </div>
         </div>
 
         {/* Addresses & Payment Meta Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 text-xs">
-          <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
-            <span className="font-bold text-slate-900 uppercase tracking-wider block mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-zinc-800 text-xs">
+          <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+            <span className="font-bold text-yellow-400 uppercase tracking-wider block mb-1">
               Delivery Destination
             </span>
-            <p className="font-semibold text-slate-800">{order.customerInfo?.fullName || order.customerName || order.shippingAddress?.fullName}</p>
-            <p className="text-slate-600">{order.shippingAddress?.streetAddress || order.shippingAddress?.street}</p>
-            <p className="text-slate-600">{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.postalCode}</p>
-            <p className="text-slate-500">Mobile: {order.customerInfo?.phone || order.customerPhone || order.shippingAddress?.phone}</p>
+            <p className="font-semibold text-white">{order.customerInfo?.fullName || order.customerName || order.shippingAddress?.fullName}</p>
+            <p className="text-zinc-400">{order.shippingAddress?.streetAddress || order.shippingAddress?.street}</p>
+            <p className="text-zinc-400">{order.shippingAddress?.city}, {order.shippingAddress?.state} - {order.shippingAddress?.postalCode}</p>
+            <p className="text-zinc-500">Mobile: {order.customerInfo?.phone || order.customerPhone || order.shippingAddress?.phone}</p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50 space-y-1">
-            <span className="font-bold text-slate-900 uppercase tracking-wider block mb-1">
+          <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+            <span className="font-bold text-yellow-400 uppercase tracking-wider block mb-1">
               Payment Information
             </span>
-            <div className="flex items-center gap-1.5 text-blue-700 font-bold">
+            <div className="flex items-center gap-1.5 text-white font-bold">
               {isCod ? (
-                <Banknote className="w-4 h-4 text-emerald-600" />
+                <Banknote className="w-4 h-4 text-yellow-400" />
               ) : isRazorpay ? (
-                <CreditCard className="w-4 h-4 text-stone-900" />
+                <CreditCard className="w-4 h-4 text-yellow-400" />
               ) : (
-                <QrCode className="w-4 h-4" />
+                <QrCode className="w-4 h-4 text-yellow-400" />
               )}
               <span>
                 {isCod
@@ -286,14 +286,14 @@ export default function OrderDetailsPage() {
               </span>
             </div>
             {order.transactionId && !isCod && (
-              <p className="text-slate-700 font-mono text-[11px]">
+              <p className="text-zinc-400 font-mono text-[11px]">
                 {isRazorpay ? 'Payment ID:' : 'Submitted UTR:'}{' '}
-                <strong className="text-slate-900">{order.transactionId}</strong>
+                <strong className="text-yellow-400">{order.transactionId}</strong>
               </p>
             )}
-            <p className="text-slate-600">
+            <p className="text-zinc-400">
               Payment Status:{' '}
-              <strong className={order.paymentStatus === 'CAPTURED' ? 'text-emerald-600' : 'text-amber-600'}>
+              <strong className={order.paymentStatus === 'CAPTURED' ? 'text-emerald-400' : 'text-yellow-400'}>
                 {order.paymentStatus === 'CAPTURED'
                   ? 'Paid / Confirmed'
                   : isCod

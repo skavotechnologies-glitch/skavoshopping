@@ -16,6 +16,9 @@ import com.technova.product.entity.ProductImage;
 import com.technova.product.entity.ProductSpecification;
 import com.technova.product.entity.ProductVariant;
 import com.technova.product.repository.ProductRepository;
+import com.technova.review.entity.Review;
+import com.technova.review.entity.ReviewStatus;
+import com.technova.review.repository.ReviewRepository;
 import com.technova.user.entity.Role;
 import com.technova.user.entity.RoleName;
 import com.technova.user.entity.User;
@@ -47,6 +50,7 @@ public class DataInitializer implements ApplicationRunner {
     private final CouponRepository couponRepository;
     private final BannerRepository bannerRepository;
     private final StoreSettingRepository storeSettingRepository;
+    private final ReviewRepository reviewRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(
@@ -58,6 +62,7 @@ public class DataInitializer implements ApplicationRunner {
             CouponRepository couponRepository,
             BannerRepository bannerRepository,
             StoreSettingRepository storeSettingRepository,
+            ReviewRepository reviewRepository,
             PasswordEncoder passwordEncoder) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
@@ -67,6 +72,7 @@ public class DataInitializer implements ApplicationRunner {
         this.couponRepository = couponRepository;
         this.bannerRepository = bannerRepository;
         this.storeSettingRepository = storeSettingRepository;
+        this.reviewRepository = reviewRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -525,6 +531,50 @@ public class DataInitializer implements ApplicationRunner {
             c2.setActive(true);
             couponRepository.save(c2);
             log.info("Seeded Sartorial Coupons (FIRSTLOOK10, GENTLEMAN500).");
+        }
+
+        // 9. Product Reviews for every seeded product
+        if (reviewRepository.count() == 0) {
+            User customerUser = userRepository.findByEmail("customer@technova.com").orElse(null);
+            java.util.List<Product> allProducts = productRepository.findAll();
+
+            String[][] templates = {
+                {"Vikramaditya S.", "Impeccable fit & luxury finish", "Tailoring quality exceeded expectations. The drape, stitching, and fabric weight feel genuinely bespoke straight out of the garment bag.", "5"},
+                {"Rohan Mehra", "Outstanding craftsmanship & comfort", "Wore this all day to client meetings and evening dinner. Breathable, sharp silhouette, and zero creasing.", "5"},
+                {"Arjun Kapoor", "Worth every rupee", "True to size with refined detailing. Razorpay checkout was instant and delivery arrived neatly pressed on a wooden hanger.", "4"}
+            };
+
+            for (int i = 0; i < allProducts.size(); i++) {
+                Product prod = allProducts.get(i);
+                int sum = 0;
+                int count = 0;
+                for (int t = 0; t < 2; t++) {
+                    String[] tpl = templates[(i + t) % templates.length];
+                    Review rev = new Review();
+                    rev.setProduct(prod);
+                    if (t == 0 && customerUser != null) {
+                        rev.setUser(customerUser);
+                        rev.setReviewerName(customerUser.getFullName());
+                    } else {
+                        rev.setReviewerName(tpl[0]);
+                    }
+                    int ratingVal = Integer.parseInt(tpl[3]);
+                    rev.setRating(ratingVal);
+                    rev.setTitle(tpl[1]);
+                    rev.setComment(tpl[2] + " (" + prod.getName() + ")");
+                    rev.setVerifiedPurchase(true);
+                    rev.setStatus(ReviewStatus.APPROVED);
+                    reviewRepository.save(rev);
+                    sum += ratingVal;
+                    count++;
+                }
+                if (count > 0) {
+                    prod.setAverageRating(BigDecimal.valueOf((double) sum / count).setScale(2, java.math.RoundingMode.HALF_UP));
+                    prod.setTotalReviews(count);
+                    productRepository.save(prod);
+                }
+            }
+            log.info("Seeded verified customer reviews for all {} products.", allProducts.size());
         }
 
         log.info("Men's Wear Atelier Database Seed integrity check completed successfully.");

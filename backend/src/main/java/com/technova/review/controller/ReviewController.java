@@ -26,12 +26,12 @@ public class ReviewController {
     }
 
     @GetMapping
-    @Operation(summary = "List approved reviews by product parameter")
+    @Operation(summary = "List approved reviews by product parameter or recent reviews")
     public ResponseEntity<ApiResponse<List<ReviewDto>>> getReviews(@RequestParam(required = false) Long productId) {
         if (productId != null) {
             return ResponseEntity.ok(ApiResponse.ok(reviewService.getApprovedProductReviews(productId)));
         }
-        return ResponseEntity.ok(ApiResponse.ok(java.util.Collections.emptyList()));
+        return ResponseEntity.ok(ApiResponse.ok(reviewService.getRecentApprovedReviews()));
     }
 
     @GetMapping("/product/{productId}")
@@ -45,7 +45,8 @@ public class ReviewController {
     public ResponseEntity<ApiResponse<ReviewDto>> createReview(
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody CreateReviewRequest request) {
-        ReviewDto dto = reviewService.createReview(principal.getId(), request);
+        Long userId = principal != null ? principal.getId() : null;
+        ReviewDto dto = reviewService.createReview(userId, request);
         return ResponseEntity.ok(ApiResponse.ok("Review submitted successfully.", dto));
     }
 }

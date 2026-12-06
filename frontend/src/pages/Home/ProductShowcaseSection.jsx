@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ProductCard from '../../components/products/ProductCard';
 import QuickViewModal from '../../components/products/QuickViewModal';
 import { ProductGridSkeleton } from '../../components/common/Skeleton';
-import { ArrowRight, Flame, Sparkles, TrendingUp, Award, Tag } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function ProductShowcaseSection({
   title,
@@ -26,23 +26,23 @@ export default function ProductShowcaseSection({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
         <div>
           {tag && (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-widest mb-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-yellow-400 uppercase tracking-widest mb-1">
               <Icon className="w-3.5 h-3.5" />
               <span>{tag}</span>
             </div>
           )}
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-serif font-black text-white tracking-tight">
             {title}
           </h2>
           {subtitle && (
-            <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+            <p className="text-sm text-zinc-400 mt-1">{subtitle}</p>
           )}
         </div>
 
         {viewAllLink && (
           <Link
             to={viewAllLink}
-            className="inline-flex items-center gap-1 text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors group"
+            className="inline-flex items-center gap-1 text-sm font-bold text-yellow-400 hover:text-yellow-300 transition-colors group"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -63,12 +63,11 @@ export default function ProductShowcaseSection({
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-8 text-center text-slate-400 border border-slate-100">
+        <div className="bg-zinc-900 rounded-3xl p-8 text-center text-zinc-400 border border-zinc-800">
           No items currently in this collection.
         </div>
       )}
 
-      {/* Quick view modal */}
       <QuickViewModal
         product={quickViewProduct}
         isOpen={Boolean(quickViewProduct)}
@@ -77,4 +76,3 @@ export default function ProductShowcaseSection({
     </section>
   );
 }
-

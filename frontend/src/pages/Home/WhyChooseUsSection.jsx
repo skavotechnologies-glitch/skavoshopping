@@ -1,5 +1,5 @@
 import React from 'react';
-import { Scissors, Crown, RefreshCw, Truck, ShieldCheck, Sparkles } from 'lucide-react';
+import { Scissors, Crown, RefreshCw, Truck } from 'lucide-react';
 
 const FEATURES = [
   {
@@ -26,17 +26,18 @@ const FEATURES = [
 
 export default function WhyChooseUsSection() {
   return (
-    <section className="bg-stone-950 text-white py-16 my-12 border-y border-stone-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="bg-black text-white py-16 my-12 border-y border-yellow-400/25 relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/5 via-transparent to-yellow-400/5 pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold text-amber-400 uppercase tracking-widest">
+          <span className="text-xs font-bold text-yellow-400 uppercase tracking-widest">
             THE ATELIER STANDARD
           </span>
           <h2 className="text-2xl sm:text-3xl font-serif font-black text-white mt-1">
             Engineered for the Sartorial Connoisseur
           </h2>
-          <p className="text-sm text-stone-400 mt-2">
-            Where classical European tailoring meets contemporary luxury and effortless everyday wear.
+          <p className="text-sm text-zinc-400 mt-2">
+            Where classical European tailoring meets bold contemporary Yellow &amp; Black elegance.
           </p>
         </div>
 
@@ -46,16 +47,16 @@ export default function WhyChooseUsSection() {
             return (
               <div
                 key={idx}
-                className="bg-stone-900/80 rounded-3xl p-6 border border-stone-800 hover:border-amber-500/40 hover:bg-stone-900 transition-all flex flex-col justify-between"
+                className="bg-zinc-900/90 rounded-3xl p-6 border border-zinc-800 hover:border-yellow-400/70 hover:bg-zinc-900 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-5 border border-amber-500/25">
+                  <div className="w-12 h-12 rounded-2xl bg-yellow-400 text-black flex items-center justify-center mb-5 shadow-md shadow-yellow-400/20">
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="font-bold text-white text-base mb-2">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-stone-400 leading-relaxed">
+                  <p className="text-sm text-zinc-400 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -67,4 +68,3 @@ export default function WhyChooseUsSection() {
     </section>
   );
 }
-

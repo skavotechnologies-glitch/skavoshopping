@@ -18,8 +18,11 @@ public class Review {
     private Product product;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
+
+    @Column(name = "reviewer_name", length = 120)
+    private String reviewerName;
 
     @Column(nullable = false)
     private int rating;
@@ -64,6 +67,14 @@ public class Review {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getReviewerName() {
+        return reviewerName;
+    }
+
+    public void setReviewerName(String reviewerName) {
+        this.reviewerName = reviewerName;
     }
 
     public int getRating() {

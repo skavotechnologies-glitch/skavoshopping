@@ -44,20 +44,28 @@ public class ReviewService {
 
     @Transactional
     public ReviewDto createReview(Long userId, CreateReviewRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+        User user = null;
+        if (userId != null) {
+            user = userRepository.findById(userId).orElse(null);
+        }
 
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + request.getProductId()));
 
         Review review = new Review();
         review.setUser(user);
+        String resolvedAuthor = user != null
+                ? user.getFullName()
+                : (request.getReviewerName() != null && !request.getReviewerName().isBlank()
+                    ? request.getReviewerName().trim()
+                    : "Atelier Guest");
+        review.setReviewerName(resolvedAuthor);
         review.setProduct(product);
         review.setRating(request.getRating());
         review.setTitle(request.getTitle());
         review.setComment(request.getComment().trim());
-        review.setStatus(ReviewStatus.APPROVED); // Default approved or moderated
-        review.setVerifiedPurchase(true);
+        review.setStatus(ReviewStatus.APPROVED);
+        review.setVerifiedPurchase(user != null);
 
         Review saved = reviewRepository.save(review);
         updateProductRatingAggregate(product.getId());
@@ -68,6 +76,12 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public List<ReviewDto> getApprovedProductReviews(Long productId) {
         return reviewRepository.findByProductIdAndStatusOrderByCreatedAtDesc(productId, ReviewStatus.APPROVED)
+                .stream().map(this::mapToDto).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReviewDto> getRecentApprovedReviews() {
+        return reviewRepository.findTop12ByStatusOrderByCreatedAtDesc(ReviewStatus.APPROVED)
                 .stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
@@ -122,8 +136,12 @@ public class ReviewService {
         dto.setId(r.getId());
         dto.setProductId(r.getProduct().getId());
         dto.setProductName(r.getProduct().getName());
-        dto.setUserId(r.getUser().getId());
-        dto.setAuthorName(r.getUser().getFullName());
+        if (r.getUser() != null) {
+            dto.setUserId(r.getUser().getId());
+            dto.setAuthorName(r.getUser().getFullName());
+        } else {
+            dto.setAuthorName(r.getReviewerName() != null ? r.getReviewerName() : "Atelier Client");
+        }
         dto.setRating(r.getRating());
         dto.setTitle(r.getTitle());
         dto.setComment(r.getComment());

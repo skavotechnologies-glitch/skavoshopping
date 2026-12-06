@@ -19,18 +19,18 @@ export default function AnnouncementBar() {
           setAnnouncement(bar);
         } else {
           setAnnouncement({
-            text: 'Discover Technology. Experience Innovation. Enjoy Free Express Shipping on orders over ₹2,999!',
+            text: "AURELIUS SARTORIAL • Free Express Garment Delivery Over ₹2,999 • Razorpay & Cash on Delivery Available",
             linkUrl: '/shop',
-            linkText: 'Explore Collection',
+            linkText: 'Shop Lookbook',
           });
         }
       })
-      .catch((e) => {
+      .catch(() => {
         if (isMounted) {
           setAnnouncement({
-            text: 'Discover Technology. Experience Innovation. Enjoy Free Express Shipping on orders over ₹2,999!',
+            text: "AURELIUS SARTORIAL • Free Express Garment Delivery Over ₹2,999 • Razorpay & Cash on Delivery Available",
             linkUrl: '/shop',
-            linkText: 'Explore Collection',
+            linkText: 'Shop Lookbook',
           });
         }
       });
@@ -43,17 +43,17 @@ export default function AnnouncementBar() {
   if (!isVisible || !announcement) return null;
 
   return (
-    <aside aria-label="Special announcements and offers" className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white text-xs sm:text-sm py-2 px-4 transition-all relative border-b border-white/10">
+    <aside aria-label="Special announcements and offers" className="bg-yellow-400 text-black text-xs sm:text-sm py-2 px-4 transition-all relative border-b border-yellow-500 font-bold">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <div className="flex-1 flex items-center justify-center gap-2 text-center overflow-hidden">
-          <Sparkles className="w-4 h-4 text-cyan-400 shrink-0 animate-pulse hidden sm:inline-block" />
-          <span className="font-medium text-slate-200 truncate">
+          <Sparkles className="w-4 h-4 text-black shrink-0 hidden sm:inline-block" />
+          <span className="truncate tracking-wide">
             {announcement.text}
           </span>
           {announcement.linkUrl && (
             <Link
               to={announcement.linkUrl}
-              className="inline-flex items-center gap-1 font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 shrink-0 transition-colors ml-1"
+              className="inline-flex items-center gap-1 font-extrabold text-black bg-black/10 hover:bg-black hover:text-yellow-400 px-2.5 py-0.5 rounded-full shrink-0 transition-colors ml-1 text-xs"
             >
               <span>{announcement.linkText || 'Shop Now'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -63,7 +63,7 @@ export default function AnnouncementBar() {
 
         <button
           onClick={() => setIsVisible(false)}
-          className="text-slate-400 hover:text-white p-1 rounded-md transition-colors shrink-0"
+          className="text-black/70 hover:text-black p-1 rounded-md transition-colors shrink-0"
           aria-label="Dismiss announcement banner"
         >
           <X className="w-3.5 h-3.5" />
@@ -72,4 +72,3 @@ export default function AnnouncementBar() {
     </aside>
   );
 }
-

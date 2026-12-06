@@ -195,16 +195,19 @@ export async function handleMockRequest(config) {
 
   if (url.includes('/reviews') && method === 'POST') {
     const reviews = getStored(STORAGE_KEYS.REVIEWS, INITIAL_REVIEWS);
+    const resolvedAuthor = currentUser?.fullName || data.reviewerName || data.userName || 'Verified Buyer';
     const newReview = {
       id: `rev-${Date.now()}`,
       productId: data.productId,
-      userName: currentUser?.fullName || data.userName || 'Verified Buyer',
-      userAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80',
+      authorName: resolvedAuthor,
+      userName: resolvedAuthor,
       rating: Number(data.rating) || 5,
       title: data.title,
       comment: data.comment,
+      createdAt: new Date().toISOString(),
       date: new Date().toISOString().split('T')[0],
-      verified: true,
+      verifiedPurchase: Boolean(currentUser),
+      verified: Boolean(currentUser),
     };
     reviews.unshift(newReview);
     setStored(STORAGE_KEYS.REVIEWS, reviews);

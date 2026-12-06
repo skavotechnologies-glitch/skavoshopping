@@ -30,26 +30,26 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-stone-950 text-stone-300 pt-16 pb-12 border-t border-stone-800">
+    <footer className="bg-black text-zinc-300 pt-16 pb-12 border-t border-yellow-400/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-16 border-b border-stone-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-16 border-b border-zinc-800">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-5">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-stone-900 to-amber-900/60 flex items-center justify-center text-amber-400 shadow-lg border border-amber-500/20">
-                <Crown className="w-5 h-5 fill-amber-400 text-amber-400" />
+              <div className="w-10 h-10 rounded-xl bg-yellow-400 flex items-center justify-center text-black shadow-lg shadow-yellow-400/20">
+                <Crown className="w-5 h-5 fill-black text-black" />
               </div>
               <span className="text-2xl font-serif font-black tracking-wider text-white uppercase">
-                AURELIUS <span className="text-amber-400 font-sans font-light text-base tracking-widest">SARTORIAL</span>
+                AURELIUS <span className="text-yellow-400 font-sans font-semibold text-base tracking-widest">SARTORIAL</span>
               </span>
             </Link>
-            <p className="text-sm text-stone-400 max-w-sm leading-relaxed">
+            <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
               Purveyors of contemporary menswear, Italian suiting, French linen essentials, and artisanal leather footwear. Tailored to perfection for the modern gentleman.
             </p>
 
             <div className="pt-2">
-              <p className="text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">
+              <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2">
                 Join the Atelier Private Client Circle
               </p>
               <form onSubmit={handleSubscribe} className="flex gap-2 max-w-md">
@@ -60,12 +60,12 @@ export default function Footer() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email"
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-900 border border-stone-700 text-sm text-white placeholder:text-stone-500 focus:outline-none focus:border-amber-400 transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-yellow-400 transition-colors"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl font-semibold text-sm text-stone-950 bg-amber-400 hover:bg-amber-300 transition-all flex items-center gap-1.5 shrink-0"
+                  className="px-5 py-2.5 rounded-xl font-bold text-sm text-black bg-yellow-400 hover:bg-yellow-300 transition-all flex items-center gap-1.5 shrink-0"
                 >
                   <span>Subscribe</span>
                   <Send className="w-3.5 h-3.5" />
@@ -192,11 +192,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <p>© {new Date().getFullYear()} AURELIUS SARTORIAL Inc. All rights reserved. Handcrafted menswear & bespoke suiting.</p>
-          <div className="flex items-center gap-4 text-stone-400">
+          <div className="flex items-center gap-4 text-zinc-400">
             <span className="flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              <ShieldCheck className="w-4 h-4 text-yellow-400" />
               <span>Razorpay Verified 256-Bit SSL</span>
             </span>
             <span className="text-stone-700">|</span>
