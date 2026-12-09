@@ -29,6 +29,7 @@ export default defineConfig({
           motion: ['framer-motion'],
           query: ['@tanstack/react-query'],
           icons: ['lucide-react'],
+          charts: ['recharts'],
         },
       },
     },

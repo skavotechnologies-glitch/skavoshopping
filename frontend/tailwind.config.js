@@ -70,6 +70,7 @@ export default {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
+        'card': '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05)',
         'glass': '0 8px 32px 0 rgba(234, 179, 8, 0.08)',
         'premium': '0 20px 40px -15px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(250, 204, 21, 0.25)',
         'glow': '0 0 28px -4px rgba(250, 204, 21, 0.45)',

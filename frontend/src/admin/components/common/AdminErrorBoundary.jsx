@@ -7,7 +7,7 @@ export default function AdminErrorBoundary() {
   console.error('[TECHNOVA Admin Route Error]', error);
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div className="admin-shell min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl text-center space-y-6 text-white">
         <div className="w-14 h-14 rounded-2xl bg-rose-950 text-rose-400 border border-rose-800 flex items-center justify-center mx-auto">
           <ShieldAlert className="w-7 h-7" />

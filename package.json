@@ -1,0 +1,15 @@
+{
+  "name": "aurelius-sartorial-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AURELIUS SARTORIAL — Unified Storefront + Admin Operations Console & Spring Boot Backend",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "cd backend && .\\mvnw.cmd spring-boot:run",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "install:all": "npm --prefix frontend install",
+    "test:backend": "cd backend && .\\mvnw.cmd test"
+  }
+}

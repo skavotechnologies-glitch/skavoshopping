@@ -1,9 +1,9 @@
-import React from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 
-// Pages
+// Storefront Pages
 import HomePage from '../pages/Home';
 import ShopPage from '../pages/Shop';
 import ProductDetailsPage from '../pages/ProductDetails';
@@ -25,19 +25,38 @@ import PrivacyPolicyPage from '../pages/Policies/PrivacyPolicy';
 import TermsPolicyPage from '../pages/Policies/TermsPolicy';
 import NotFoundPage from '../pages/NotFound';
 
-const ADMIN_CONSOLE_URL = import.meta.env.VITE_ADMIN_URL || 'https://skavoshopping-8thw.vercel.app';
+// Unified Admin Operations Console (lazy-loaded)
+const AdminLayout = lazy(() => import('../admin/components/layout/AdminLayout'));
+const AdminErrorBoundary = lazy(() => import('../admin/components/common/AdminErrorBoundary'));
+const AdminLoginPage = lazy(() => import('../admin/pages/Login'));
+const AdminUnauthorizedPage = lazy(() => import('../admin/pages/Unauthorized'));
+const AdminDashboardPage = lazy(() => import('../admin/pages/Dashboard'));
+const AdminProductsPage = lazy(() => import('../admin/pages/Products'));
+const AdminCategoriesPage = lazy(() => import('../admin/pages/Categories'));
+const AdminBrandsPage = lazy(() => import('../admin/pages/Brands'));
+const AdminOrdersPage = lazy(() => import('../admin/pages/Orders'));
+const AdminCustomersPage = lazy(() => import('../admin/pages/Customers'));
+const AdminInventoryPage = lazy(() => import('../admin/pages/Inventory'));
+const AdminCouponsPage = lazy(() => import('../admin/pages/Coupons'));
+const AdminReviewsPage = lazy(() => import('../admin/pages/Reviews'));
+const AdminAnalyticsPage = lazy(() => import('../admin/pages/Analytics'));
+const AdminBannersPage = lazy(() => import('../admin/pages/Banners'));
+const AdminSettingsPage = lazy(() => import('../admin/pages/Settings'));
 
-function AdminPortalRedirect() {
-  React.useEffect(() => {
-    window.location.replace(`${ADMIN_CONSOLE_URL}/admin/dashboard`);
-  }, []);
+function AdminLoader({ children }) {
   return (
-    <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-3">
-      <p className="text-sm font-bold text-zinc-900">Redirecting to Admin Operations Console...</p>
-      <a href={`${ADMIN_CONSOLE_URL}/admin/dashboard`} className="btn-primary text-xs">
-        Open Admin Portal
-      </a>
-    </div>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+          <div className="text-center space-y-3">
+            <div className="w-10 h-10 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-xs text-slate-400 font-medium">Loading Atelier Operations Console...</p>
+          </div>
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
   );
 }
 
@@ -66,9 +85,53 @@ export const router = createBrowserRouter([
       { path: 'return-policy', element: <ReturnPolicyPage /> },
       { path: 'privacy-policy', element: <PrivacyPolicyPage /> },
       { path: 'terms', element: <TermsPolicyPage /> },
-      { path: 'admin/*', element: <AdminPortalRedirect /> },
-      { path: 'admin', element: <AdminPortalRedirect /> },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: '/admin/login',
+    element: (
+      <AdminLoader>
+        <AdminLoginPage />
+      </AdminLoader>
+    ),
+  },
+  {
+    path: '/admin/unauthorized',
+    element: (
+      <AdminLoader>
+        <AdminUnauthorizedPage />
+      </AdminLoader>
+    ),
+  },
+  {
+    path: '/admin',
+    element: (
+      <AdminLoader>
+        <AdminLayout />
+      </AdminLoader>
+    ),
+    errorElement: (
+      <AdminLoader>
+        <AdminErrorBoundary />
+      </AdminLoader>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      { path: 'dashboard', element: <AdminLoader><AdminDashboardPage /></AdminLoader> },
+      { path: 'products', element: <AdminLoader><AdminProductsPage /></AdminLoader> },
+      { path: 'categories', element: <AdminLoader><AdminCategoriesPage /></AdminLoader> },
+      { path: 'brands', element: <AdminLoader><AdminBrandsPage /></AdminLoader> },
+      { path: 'orders', element: <AdminLoader><AdminOrdersPage /></AdminLoader> },
+      { path: 'orders/:orderId', element: <AdminLoader><AdminOrdersPage /></AdminLoader> },
+      { path: 'customers', element: <AdminLoader><AdminCustomersPage /></AdminLoader> },
+      { path: 'inventory', element: <AdminLoader><AdminInventoryPage /></AdminLoader> },
+      { path: 'coupons', element: <AdminLoader><AdminCouponsPage /></AdminLoader> },
+      { path: 'reviews', element: <AdminLoader><AdminReviewsPage /></AdminLoader> },
+      { path: 'analytics', element: <AdminLoader><AdminAnalyticsPage /></AdminLoader> },
+      { path: 'banners', element: <AdminLoader><AdminBannersPage /></AdminLoader> },
+      { path: 'settings', element: <AdminLoader><AdminSettingsPage /></AdminLoader> },
+      { path: '*', element: <Navigate to="/admin/dashboard" replace /> },
     ],
   },
 ]);

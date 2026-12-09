@@ -4,7 +4,7 @@ import { ShieldAlert, ArrowLeft, LogIn } from 'lucide-react';
 
 export default function UnauthorizedPage() {
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 text-center">
+    <div className="admin-shell min-h-screen bg-slate-950 flex items-center justify-center p-4 text-center">
       <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6 text-white">
         <div className="w-16 h-16 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mx-auto">
           <ShieldAlert className="w-8 h-8" />
@@ -25,12 +25,12 @@ export default function UnauthorizedPage() {
             <LogIn className="w-4 h-4" />
             <span>Sign In with Admin Account</span>
           </Link>
-          <a
-            href="http://localhost:3000"
+          <Link
+            to="/"
             className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs"
           >
             Return to Customer Storefront
-          </a>
+          </Link>
         </div>
       </div>
     </div>

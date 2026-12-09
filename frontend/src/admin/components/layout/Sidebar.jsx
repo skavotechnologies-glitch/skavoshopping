@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
@@ -94,10 +94,9 @@ export default function Sidebar({
 
       {/* Footer / Logout */}
       <div className="p-3 border-t border-slate-800 space-y-1">
-        <a
-          href={import.meta.env.VITE_STOREFRONT_URL || 'http://localhost:3000'}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          to="/"
+          onClick={onCloseMobile}
           className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-cyan-400 hover:bg-slate-800/60 transition-colors ${
             collapsed ? 'justify-center px-2' : ''
           }`}
@@ -105,7 +104,7 @@ export default function Sidebar({
         >
           <ExternalLink className="w-4 h-4 shrink-0" />
           {!collapsed && <span>View Live Store</span>}
-        </a>
+        </Link>
 
         <button
           onClick={logout}

@@ -96,14 +96,12 @@ export default function Footer() {
               <li><Link to="/privacy-policy" className="hover:text-yellow-700 transition-colors">Client Privacy Policy</Link></li>
               <li><Link to="/terms" className="hover:text-yellow-700 transition-colors">Terms of Sartorial Service</Link></li>
               <li>
-                <a
-                  href={import.meta.env.VITE_ADMIN_URL || 'https://skavoshopping-8thw.vercel.app'}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/admin/dashboard"
                   className="font-bold text-zinc-950 hover:text-yellow-700 transition-colors"
                 >
                   Admin Operations Portal
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -154,14 +152,12 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 text-yellow-600" />
               <span>Razorpay Verified 256-Bit SSL</span>
             </span>
-            <a
-              href={import.meta.env.VITE_ADMIN_URL || 'https://skavoshopping-8thw.vercel.app'}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              to="/admin/dashboard"
               className="px-3 py-1 rounded-lg bg-zinc-950 text-yellow-400 hover:bg-zinc-800 text-[11px] font-bold transition-colors"
             >
               Admin Console
-            </a>
+            </Link>
           </div>
         </div>
       </div>

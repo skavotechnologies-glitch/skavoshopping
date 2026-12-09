@@ -310,16 +310,14 @@ export default function Navbar() {
                         <span>Saved Addresses</span>
                       </Link>
                       {(user?.role === 'ROLE_ADMIN' || user?.roles?.includes('ROLE_ADMIN')) && (
-                        <a
-                          href={import.meta.env.VITE_ADMIN_URL || 'https://skavoshopping-8thw.vercel.app'}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <Link
+                          to="/admin/dashboard"
                           onClick={() => setUserDropdownOpen(false)}
                           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-black bg-yellow-400/30 hover:bg-yellow-400 transition-colors mt-1"
                         >
                           <Crown className="w-4 h-4 text-zinc-950" />
                           <span>Atelier Admin Console</span>
-                        </a>
+                        </Link>
                       )}
                     </div>
 
